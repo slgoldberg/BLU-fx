@@ -1,193 +1,160 @@
 # BLU-fx User Guide
 
-![BluFX Cinematic Color Grading](images/blufx_hero_banner.jpg =80% center lightbox nocaption)
+![BLU-fx Cinematic Color Grading](images/blufx_hero_banner.jpg =80% center lightbox nocaption)
 
-**BLU-fx** is a lightweight, real-time post-processing color grading plugin for X-Plane 12 and X-Plane 11 across macOS, Windows, and Linux. It allows you to customize scene brightness, contrast, color temperature, and atmospheric styling with zero noticeable impact on flight simulator framerates.
+**BLU-fx** is a lightweight, real-time post-processing color grading plugin for X-Plane 12 and X-Plane 11 across macOS, Windows, and Linux. It lets you dial in cockpit shadow recovery, cloud highlights, color temperature, vibrance, adaptive sharpening, and atmospheric styling in a single fast shader pass with virtually zero framerate impact.
 
-_Yes, it works on <u>all</u> X-Plane configurations from X-Plane 11 through the latest X-Plane 12.4.4 and beyond -- whether using OpenGL or Vulkan/Metal!_
+_Works on <u>all</u> X-Plane configurations from X-Plane 11 through X-Plane 12.4.4 and beyond -- whether using OpenGL or Vulkan/Metal!_
 
 ---
 
 ## 1. Quick Start
 
-<img src="images/ui_overview.png" align="right" width="235" lightbox="true" alt="BLU-fx Settings window -- click to enlarge & zoom" caption="BLU-fx Settings window in X-Plane (click to inspect in Lightbox)."/>
+<img src="images/ui_overview.png" align="right" width="280" lightbox="true" alt="BLU-fx Settings window -- click to enlarge & zoom" caption="BLU-fx v2.1 Settings window with live Split Preview (click to inspect in Lightbox)."/>
 
 Getting started with BLU-fx takes less than a minute:
 
-1. Open the simulator menu and select `Plugins > BLU-fx > Settings window` (or press the configured keyboard shortcut, if you have defined one).
-2. If it's off, be sure to flip the **Enable Post-Processing** toggle at the top left to turn filters ON.
-3. In the **Presets** section at the bottom, click any preset (such as **Shiny California**, **High Dynamic Range**, or **Cold Winter**) to immediately transform your simulator scenery.
-4. By default, BLU-fx opens in **Split** preview mode, showing your raw X-Plane scenery on the left half of the screen and the color grade on the right half. Drag the **Wipe** slider back and forth to compare before and after!
+1. Open the simulator menu and select `Plugins > BLU-fx > Settings window` (or press your assigned hotkey).
+2. Make sure the **Enable Post-Processing** toggle at the top left is **ON**.
+3. Try clicking any built-in style in the **Presets** grid at the bottom (such as **Shiny California**, **High Dynamic Range**, or **Cold Winter**), or tweak the **Tone & Color** sliders directly.
+4. By default, BLU-fx opens in **Split** preview mode, showing raw X-Plane scenery on one side (`RAW`) and your active grade on the other (`BLU-fx`). Slide the **Wipe** control back and forth to compare before and after in real time!
 
 ---
 
 ## 2. What's New & Upgrading from Previous Versions
 
-Whether you are updating from the recent 64-bit release or rediscovering BLU-fx after flying X-Plane 9 or 10 years ago, this modernized release brings contemporary user interface design, enhanced multi-profile management, and full compatibility with the latest simulator technology:
+Whether you are upgrading from v2.0, the older 64-bit v1.x release, or returning to BLU-fx from earlier X-Plane versions, modern BLU-fx brings a responsive ImGui interface, richer single-pass grading controls, and non-destructive profile management:
 
-- **Modern Dear ImGui & ImGee Interface:** A crisp, scalable, high-DPI interface with smooth mouse wheel stepping (0.01 increments), direct keyboard numeric typing, a one-click "Reset All" button, and an integrated User Guide viewer with live hot-reloading and direct PDF access.
-- **Explicit Profile Management (No Blind Auto-Saving):** Legacy releases silently auto-saved whatever adjustments were active when X-Plane quit, easily clobbering your favorite looks by accident. Modern BLU-fx never overwrites your files without your permission. You can tweak sliders freely in flight and explicitly manage an entire library of named profiles inside the dedicated `profiles` folder.
-- **Dedicated UI Preferences** (`Output/preferences/blu_fx.prf`): Color grading numbers stay in their respective profile `.ini` files, while your UI layout, split preview mode, curtain wipe percentage, hairline divider visibility, and window positions are remembered across sessions in a separate preferences file.
-- **Flexible Live Split Preview:** Original versions offered a fixed 50/50 split with an invisible dividing seam. Modern BLU-fx adds a smooth curtain wipe slider (5% to 95%) and a toggleable hairline divider so you can compare before and after with pixel-level precision.
-- **16 Curated Presets:** Instant visual styles with active status checkmarks (`✔`) and edit tracking indicators (`*`).
-- **Universal Architecture:** Native Apple Silicon (M1/M2/M3/M4) and 64-bit Intel macOS support, alongside 64-bit Windows and Linux.
+- **Expanded Single-Pass Grading & Effects (v2.1):** Alongside classic Brightness, Contrast, Saturation, RGB Channels, and Vignette, v2.1 adds **Shadows**, **Highlights**, **Gamma**, **Temperature**, **Tint**, **Vibrance**, **Adaptive Sharpening (CAS)**, **Film Grain**, **Filmic Highlight Roll-off**, and a **Night-Room Filter** -- all running in one fast fragment shader.
+- **Streamlined Solo Accordion & Group Bypass:** Adjustments are organized into three collapsible groups (**Tone & Color**, **RGB Channels**, **Optics & Effects**). Collapsed headers show a compact summary of active values, and every group has its own **Bypass Eye** button to momentarily toggle just that group on/off for A/B comparison.
+- **Modern ImGui & ImGee Interface:** Crisp, high-DPI scaling with smooth mouse-wheel stepping, direct numeric typing, per-slider Reset/Undo arrows, delayed hover tooltips, and an integrated illustrated User Guide window with click-to-enlarge Lightbox previews.
+- **Explicit Profile Management:** Modern BLU-fx never silently overwrites your saved files when X-Plane quits. Tweak freely in flight and save named profiles inside `Resources/plugins/blu_fx/profiles/`.
+- **Dedicated UI Preferences** (`Output/preferences/blu_fx.prf`): Color grading stays clean inside your `.ini` profiles, while UI preferences (startup profile, split preview layout, window position, and X-Plane 11 legacy options) are stored separately.
+- **4-Way Live Split Preview:** Slide the curtain wipe from 5% to 95%, cycle between vertical and horizontal splits, flip which side shows `RAW` vs. `BLU-fx`, and toggle the divider hairline and viewport badges on or off.
+- **21 Curated Presets:** Compact 3x7 grid spotlighting 3 new v2.1 styles (**Golden Pop**, **XP12 Cockpit Lift**, and **Crisp Daylight**) above the 18 classic presets, with active checkmarks and edit indicators.
+- **Universal Architecture & Multi-Channel Updates:** Signed and Apple-notarized Universal macOS binary (Apple Silicon + Intel), alongside 64-bit Windows and Linux, distributed via SkunkCrafts Updater v4 (`Release`, `Beta`, `Daily`, and `Classic`).
 
-### Two Effortless Upgrade Paths
+### Seamless Upgrade & Rollback Paths
 
-We know simmers have invested time dialing in their favorite color grading profiles over the years. Upgrading is designed to be completely seamless:
+#### Upgrading from v1.x or v2.0
+Your upgrade is automatic. On first launch, modern BLU-fx detects any legacy `blu_fx.ini` in the plugin root, copies it into `profiles/blu_fx.ini` (keeping backups if needed), sets it as your active startup profile, and initializes `Output/preferences/blu_fx.prf`.
 
-#### Path 1: Upgrading from the Previous 64-Bit Release
-If you have been using the previous 64-bit release, your upgrade is 100% automatic -- you do not need to do anything! 
+Older v1.x and v2.0 `.ini` profiles remain 100% compatible with v2.1 (all new v2.1 controls default to neutral when absent), and v2.0/v1.x safely ignore newer v2.1 keys if you ever switch back.
 
-When modern BLU-fx launches, it automatically detects your existing `blu_fx.ini` file in the plugin root. It safely migrates the file into the new `profiles/` subdirectory (with collision-guard backups if needed), initializes your `Output/preferences/blu_fx.prf` preferences, and preserves your custom settings seamlessly.
-
-#### Path 2: Returning from X-Plane 9, 10, or Early 11
-If you are returning to BLU-fx after years away: welcome back! If you still have your vintage `blu_fx.ini` file from your older setup, you can bring it right along with you. 
-
-Modern BLU-fx proudly maintains full backward compatibility with the original `.ini` file structure. Simply copy your old `blu_fx.ini` into the `Resources/plugins/blu_fx/` folder (or straight into `profiles/`). BLU-fx will detect, adopt, and migrate your classic settings automatically.
+#### Rolling Back to Classic v1.2.3
+Prefer the original XPWidgets plugin? In **SkunkCrafts Updater v4**, simply switch BLU-fx to the **`Classic`** channel to roll back cleanly to legacy `v1.2.3` at any time.
 
 > [!TIP]
-> **Flying Both X-Plane 11 and X-Plane 12?** Keep a separate copy of your favorite profile for each simulator. Because X-Plane 12 uses a completely redesigned photometric lighting engine, a profile that looks perfect in X-Plane 11 may benefit from slight brightness and contrast adjustments in X-Plane 12.
+> **Flying Both X-Plane 11 and X-Plane 12?** Keep separate profiles for each simulator. Because X-Plane 12 uses a physical photometric lighting engine, a profile tuned for X-Plane 11 will usually benefit from different Shadows, Highlights, and Contrast settings in X-Plane 12.
 
 ### Differences Between X-Plane 11 and X-Plane 12
 
-When running BLU-fx under X-Plane 12, you will notice a few adjustments compared to X-Plane 11:
-
-- **Raleigh Scale:** In X-Plane 11, BLU-fx included an atmospheric Rayleigh scattering slider (`sim/private/controls/atmo/atmo_scale_raleigh`). In X-Plane 12, Laminar Research replaced the old sky model with an entirely new physical photometric atmospheric engine, retiring the legacy Rayleigh dataref. BLU-fx automatically detects X-Plane 12 and cleanly hides the Raleigh slider, while keeping it active when running under X-Plane 11.
-- **Cinema Verité & FPS Limiter:** Classic camera shaking overrides and the built-in frame limiter from legacy releases have been retired under X-Plane 12. Modern camera dynamics are best handled natively or via specialized camera tools (such as A-Better-Camera), and frame pacing is managed by modern GPU drivers and simulator display settings.
+- **Raleigh Scale:** Available under X-Plane 11 (`sim/private/controls/atmo/atmo_scale_raleigh`). Automatically hidden in X-Plane 12, which uses a new photometric atmospheric engine.
+- **Cinema Verite & FPS Limiter:** Available under X-Plane 11 (stored exclusively in `Output/preferences/blu_fx.prf`, defaulting to OFF). Automatically hidden under X-Plane 12.
 
 ---
 
 ## 3. Live Preview Controls
 
-<img src="images/split_preview_demo.png" align="right" width="290" lightbox="true" alt="Live split preview -- click to inspect & zoom in Lightbox" caption="Live split preview: raw scenery (left) vs. Extra Gloomy preset with hairline divider (right)."/>
+<img src="images/split_preview_demo.png" align="right" width="290" lightbox="true" alt="Live exterior split preview -- click to enlarge in Lightbox" caption="Live Split Preview: unmodified X-Plane 12 scenery (RAW, left) vs. BLU-fx v2.1 color grade (right)."/>
 
-When tuning visual styles, you want to see exactly how your adjustments affect terrain, clouds, and cockpit instruments without guessing. BLU-fx provides a non-destructive live preview system built directly into the settings header:
+When tuning a look, BLU-fx lets you compare your changes directly against native X-Plane output in real time:
 
 ### Preview Modes: [ Full | Split ]
-- **Split Mode:** Divides your simulator display into two halves. The left side displays your unmodified X-Plane rendering, while the right side applies your active color grading profile in real time.
-- **Full Mode:** Applies your adjustments across 100% of your screen while the Settings window is open.
+- **Split Mode:** Divides your screen between raw X-Plane rendering (`RAW`) and your active BLU-fx grade (`BLU-fx`).
+- **Full Mode:** Applies your adjustments across 100% of the screen while the Settings window is open.
 
-### The Curtain Wipe Slider
-In Split mode, the **Wipe** slider lets you position the split boundary anywhere across your monitor from **5%** (almost full grade) to **95%** (almost full raw scenery). 
-- Drag the slider thumb, or hover and spin your mouse wheel to slide the wipe boundary smoothly across your screen.
-- Click the reset arrow next to the slider at any time to return the curtain to the default **50%** midpoint.
-
-### Hairline Divider Toggle
-Click the **eye icon** button beside the wipe slider to toggle the split boundary line on or off:
-- **Divider ON:** Displays a subtle high-contrast hairline showing the exact boundary between raw scenery and post-processed grading.
-- **Divider OFF:** Hides the line completely for seamless, pixel-to-pixel comparison without visual obstruction.
+### Curtain Wipe, Orientation & Flip
+- **Wipe Slider:** Moves the split boundary smoothly from **5%** to **95%** (drag or spin your mouse wheel; click the reset arrow to snap back to **50%**). The slider readout itself shows the active layout (`Raw | 50% | FX`, `FX | 50% | Raw`, `Raw / 50% / FX`, or `FX / 50% / Raw`).
+- **Orientation / Side-Flip Button (`↔` / `↕`):** Click to toggle Vertical (left/right) vs. Horizontal (top/bottom), right-click to flip which side shows `RAW` vs. `BLU-fx`, or scroll your mouse wheel while hovering to step through all four layouts.
+- **Divider & Badges Eye Toggle:** Toggles the split boundary hairline and the on-screen `RAW` / `BLU-fx` viewport badges on or off for clean edge-to-edge pixel comparison.
 
 ### Momentary Full View
-In Split mode, you can click and hold the **Hold for Full View** button in the upper right. While held down, your full screen displays the active color grade; releasing the mouse immediately snaps back to your split-screen view.
+In Split mode, press and hold **Hold for Full View** in the upper right to see 100% graded output; release to snap right back to your split comparison.
 
 > [!TIP]
-> **Pilot ProTip:** You can assign this same momentary check to a physical joystick paddle or keyboard shortcut using the command `blu_fx/post_processing/momentary`.
+> **Pilot ProTip:** Bind `blu_fx/post_processing/momentary` to a yoke or throttle button to check full-screen grading at any moment without reaching for the mouse.
 
 ---
 
-## 4. Color Grading Adjustments
+## 4. Color Grading Adjustments & Effects
 
-BLU-fx provides fine-grained controls for dialing in atmospheric tone and contrast:
+<img src="images/split_preview_cockpit.jpg" align="right" width="290" lightbox="true" alt="Cockpit split preview -- click to enlarge in Lightbox" caption="Cockpit Split Preview: Shadows, Highlights, Vibrance, and Sharpen lifting dark panels while keeping sunset clouds rich."/>
 
-### Global Tone Controls
-- **Brightness:** Adjusts overall scene exposure. Increasing brightness lifts shadowy terrain and clouds, while decreasing brightness helps with intense direct sunlight.
-- **Contrast:** Adjusts the tonal curve between dark and light regions. Higher contrast deepens dark valleys and pops highlights; lower contrast creates a soft, misty atmospheric look.
-- **Saturation:** Controls overall color intensity. Dial it up for rich, vibrant summer flying, or pull it down toward zero for a moody, overcast atmosphere or black-and-white training look.
+Adjustments are grouped into three collapsible panels in the left column. All three groups stay active in the shader at the same time -- click any header to expand its controls, or click its **eye icon** to momentarily bypass just that group:
 
-### Color Balance (RGB Scales / Gains)
-- **Red Scale, Green Scale, Blue Scale:** Multiplies color intensity in highlights and midtones. 
-  - To simulate a warm sunset or golden hour, boost **Red Scale** slightly and pull **Blue Scale** down.
-  - For high-altitude cruising or cold arctic skies, increase **Blue Scale**.
+### Panel 1: Tone & Color
+- **Brightness (`-0.50` to `+0.50`):** Uniform linear exposure offset across the entire frame.
+- **Contrast (`0.05` to `2.00`, default `1.00`):** Expands or softens dynamic range separation.
+- **Shadows (`-1.00` to `+1.00`):** Targets the darkest tones (`(1 - luma)^2`). Positive values lift dark X-Plane 12 cockpit panels and shadows without blowing out bright skies; negative values deepen blacks.
+- **Highlights (`-1.00` to `+1.00`):** Targets the brightest tones (`luma^2`). Negative values recover detail in bright clouds and sunlit glare; positive values add bright specular pop.
+- **Gamma (`0.50` to `2.00`, default `1.00`):** Smooth midtone curve that opens up or deepens midtones while keeping pure black anchored at black and white at white.
+- **Temperature (`-1.00` to `+1.00`):** Single-slider white balance from cool winter blue (`-`) to warm golden sunlight (`+`), while preserving overall luminance.
+- **Tint (`-1.00` to `+1.00`):** Fine green (`-`) vs. magenta (`+`) balance to cancel overcast color casts or enrich twilight skies.
+- **Saturation (`0.00` to `2.50`, default `1.00`):** Uniform color intensity (`0.00` = monochrome).
+- **Vibrance (`-1.00` to `+1.00`):** Smart saturation that boosts muted terrain, foliage, and overcast ground textures while protecting already-vivid skies and cockpit annunciators from clipping.
 
-### Black Levels & Shadow Tint (RGB Offsets / Lift)
-- **Red Offset, Green Offset, Blue Offset:** Adds or subtracts color directly in shadows and darker pixels. 
-  - Boosting offsets gives shadows a stylized matte or cinematic film tint without washing out the bright sky.
+### Panel 2: RGB Channels
+- **Red, Green, Blue Scale (`-0.75` to `+0.75`):** Non-linear midtone curve boost/cut per channel (used by many classic presets and fine color styling).
+- **Red, Green, Blue Offset (`-0.50` to `+0.50`):** Linear additive shift per channel for stylized shadow tinting and film-style black levels.
 
-### Vignette
-- **Vignette Slider:** Adds a subtle peripheral lens darkening around the edges of your display, drawing focus toward the center of your windshield and cockpit instruments.
+### Panel 3: Optics & Effects
+- **Sharpen (`0.00` to `1.00`):** Contrast-adaptive 5-tap sharpening (CAS-style) that crisps up cockpit instrument text, gauges, and distant runways while suppressing white edge halos.
+- **Vignette (`0.00` to `1.00`):** Soft peripheral edge darkening that focuses attention toward the windshield and instruments.
+- **Film Grain (`0.00` to `1.00`):** Subtle animated procedural grain weighted toward midtones (zero in pure blacks/whites).
+- **Filmic Highlight Roll-off (Toggle):** Applies a smooth shoulder curve above 72% luminance so cranking Contrast or Brightness compresses bright clouds gently instead of hard-clipping them into flat white.
+- **Night-Room Filter (Toggle + Strength):** Cuts harsh blue light and softens glare warmly for flying at night in a dark room -- toggle it on or off anytime without disturbing your daytime tone sliders.
 
-### Precision Adjustment & Reset Buttons
-- **Stepping:** Click the numeric values to type an exact number, or hover and roll your mouse wheel for fine 0.01 stepping.
-- **Reset Buttons (↺):** Every slider features an individual reset button directly beside its label. Clicking it restores that specific parameter to its default baseline value.
-- **Reset All:** Resets all ten sliders back to neutral factory settings in a single click.
-- **Restore:** Reverts all sliders back to the values you had when you first opened the profile.
+### Precision Stepping & Reset Controls
+- **Mouse Wheel & Typing:** Hover over any slider and roll your mouse wheel for fine stepping, or Ctrl-click / double-click to type an exact value.
+- **Per-Slider Reset (`↺`):** Clicking the reset arrow next to any slider resets it to default; clicking again restores your prior custom value.
+- **Reset All / Restore:** **Reset All** resets every adjustment across all three panels to neutral (and clears any active group bypasses). **Restore** returns to your initial session startup state (and offers one-click recovery of your last discarded edits when available).
 
 ---
 
 ## 5. Presets, Profiles, and Startup Defaults
 
-BLU-fx makes it easy to switch visual themes on the fly, save custom looks for specific regions or seasons, and configure which look loads automatically whenever you start X-Plane.
-
-### Curated Factory Presets
-At the bottom of the Settings window, a grid of 16 built-in presets offers quick visual styles:
-- *Shiny California* -- punchy, warm, high-contrast summer lighting.
-- *High Dynamic Range* -- deep shadow detail and vivid sky tones.
-- *Cold Winter* -- crisp, desaturated cool tones perfect for snow scenery.
-- *Fogged Up* & *Extra Gloomy* -- atmospheric, low-contrast overcast settings.
-- *Vintage Film* & *Monochrome* -- stylized historic and black-and-white looks.
-
-When a preset is active, its button displays a green checkmark (`✔`). If you adjust any slider, the checkmark turns into an edit indicator (`*`), reminding you that your current settings differ from the saved preset.
+### 21 Curated Factory Presets
+The compact 3x7 **Presets** grid at the bottom opens with 3 new v2.1 showcase styles (**Golden Pop**, **XP12 Cockpit Lift**, and **Crisp Daylight**) followed by the 18 classic presets (*Shiny California*, *High Dynamic Range*, *Editor's Choice*, *Slightly Enhanced*, *Cold Winter*, *Vintage Film*, *Monochrome*, and more). Clicking an active preset a second time toggles it off and restores your previous settings.
 
 ### Saving Custom User Profiles
-You can save any combination of slider adjustments to a reusable profile:
-- **Save:** Overwrites the currently selected user profile `.ini` file in your `profiles/` directory.
-- **Save As...:** Opens a clean dialog letting you enter a new name (e.g. `My_Alpine_Dusk.ini`).
+- **Save:** Updates the currently selected `.ini` file in `Resources/plugins/blu_fx/profiles/`.
+- **Save As...:** Saves your current grade as a new named profile (for example `Golden_Pop.ini` or `XP12_Night.ini`).
 
-### Setting the Sim Startup Default
-BLU-fx distinguishes between *saving a file* and *choosing what loads on sim boot*:
-- To make your current look load automatically every time you launch X-Plane, click **Set as Startup**.
-- The green **Startup Default** status badge will update immediately, confirming your chosen profile or preset will be applied on every future flight.
-- If you ever want to discard active tweaks and return to your boot default during flight, click **Reload Startup**.
+### Setting Your Startup Default
+BLU-fx separates *saving a profile* from *choosing what loads when X-Plane boots*:
+- Click **Set as Startup** to make your current profile or preset load automatically on every sim start.
+- Click **Reload Startup** to discard session tweaks and jump back to your boot default (right-click to browse and open any `.ini` file).
 
 ### Downgrade Safety & Legacy Mirroring
-BLU-fx v2.0 introduces multi-profile support and stores user profiles in `Resources/plugins/blu_fx/profiles/` and persistent application preferences in `Output/preferences/blu_fx.prf`.
-
-Legacy versions of BLU-fx (v1.x) stored their single settings file directly at `Resources/plugins/blu_fx/blu_fx.ini`. To make downgrading or comparing versions seamless:
-- **Automatic Mirroring (Default: Enabled):** Whenever you save a profile or make adjustments, BLU-fx automatically writes a mirror copy of your current color grading values and frame-rate limits into the root `blu_fx.ini` file.
-- **Seamless Rollback:** If you ever downgrade to BLU-fx v1.x (via the SkunkCrafts Updater channel selector or a manual archive), v1.x will immediately find your latest color grading settings intact without missing files or broken defaults.
-- **Disabling the Mirror:** If you prefer to stop updating `blu_fx.ini` and rely solely on v2.0 profiles, check the footer option **"I will never return to v1; remove backwards-compatibility hacks."** at the bottom of the Settings window.
+Whenever you save a profile or set a startup default, BLU-fx mirrors the classic v1.x color values into `Resources/plugins/blu_fx/blu_fx.ini` so rolling back to `Classic` (`v1.2.3`) keeps your look intact. If you never plan to return to v1.x, check **"I will never return to v1; remove backwards-compatibility hacks."** in the Settings footer to disable mirroring and remove the root `blu_fx.ini`.
 
 ---
 
 ## 6. Keyboard & Joystick Commands
 
-For cockpit builders and simmers who fly with hotkeys or button boxes, BLU-fx exports three dedicated X-Plane commands:
+BLU-fx registers four X-Plane commands you can bind under `Settings > Keyboard` or `Settings > Joystick` (search for `blu_fx`):
 
 | Command String | Description | Recommended Mapping |
 | :--- | :--- | :--- |
-| `blu_fx/settings/toggle` | Opens or closes the BLU-fx Settings window | Keyboard hotkey (e.g. <key>Ctrl + Shift + B</key>) |
-| `blu_fx/post_processing/toggle` | Toggles color grading ON or OFF instantly | Cockpit toggle switch or button |
-| `blu_fx/post_processing/momentary` | Temporarily enables full-screen color grading while held down | Joystick trigger or steering paddle |
-<!-- table-preset: width=540 cols="245 145 150" -->
-
-To map any of these:
-1. Open X-Plane `Settings > Keyboard` (or `Settings > Joystick`).
-2. Search for `blu_fx`.
-3. Assign the command to your preferred button or key.
+| `blu_fx/toggle_settings` | Opens or closes the BLU-fx Settings window | Keyboard shortcut (e.g. <key>Ctrl + Shift + B</key>) |
+| `blu_fx/user_guide/toggle` | Opens or closes the in-sim User Guide window | Optional keyboard shortcut |
+| `blu_fx/post_processing/toggle` | Toggles color grading ON or OFF instantly | Cockpit switch or key |
+| `blu_fx/post_processing/momentary` | Shows full-screen color grading while held down | Yoke trigger or paddle |
+<!-- table-preset: width=540 cols="245 155 140" -->
 
 ---
 
 ## 7. Compatibility & Performance Notes
 
-### Zero Framerate Penalty
-BLU-fx operates as an efficient full-screen post-processing shader pass. Processing takes a fraction of a millisecond on modern GPUs, ensuring smooth framerates even under heavy simulator loads.
+### Minimal Framerate Impact
+All tone, color, sharpening, grain, and roll-off adjustments run inside a single full-screen fragment shader pass -- taking a fraction of a millisecond on modern GPUs, with unused stages skipped automatically when left at default.
 
-### X-Plane 12 & 11 Multi-Platform Support
-Works natively in both X-Plane 12 and X-Plane 11 across macOS (Universal Apple Silicon & Intel), 64-bit Windows, and 64-bit Linux -- whether running under Vulkan, Metal, or OpenGL.
-
-### Smart UI Preferences Storage (`Output/preferences/blu_fx.prf`)
-BLU-fx keeps your profile color grading values separate from your operational UI settings:
-- **What is remembered:** Your active startup profile, live preview mode (Split vs. Full), curtain wipe slider percentage, hairline divider visibility, and exact in-simulator window positions.
-- **User Guide Persistence:** The in-sim documentation reader automatically remembers not just its screen position, but also its exact window dimensions (width and height) and your chosen reader font zoom scale.
-- **In-Simulator vs. OS Pop-Out:** While popping windows out into separate native operating system desktop windows is fully supported, the host operating system manages external desktop windows independently. Automatic geometry restoration strictly applies to in-simulator windows to prevent monitor scaling artifacts.
-
-### Virtual Reality (VR) Cockpit Support
-Both the Settings window and the User Guide viewer are built on X-Plane's modern floating window layer. When flying in VR, X-Plane automatically presents the windows as interactive 3D panels inside your cockpit space:
-- Grab the window frame with your VR motion controller to position it anywhere in 3D space -- such as pinning the User Guide to the co-pilot seat or placing the Settings panel beside the center console.
-- Interact with buttons, sliders, and documentation links using VR laser pointers.
-- Window geometry persistence is VR-aware, ensuring 3D VR positions never overwrite or corrupt your 2D desktop screen coordinates when returning to flat displays.
+### Multi-Platform & Smart Preferences (`Output/preferences/blu_fx.prf`)
+- Works natively on X-Plane 12 and X-Plane 11 across macOS (Universal Apple Silicon + Intel, Developer ID signed and Apple notarized), 64-bit Windows, and 64-bit Linux.
+- Remembers your startup profile, preview mode, split orientation/side, divider visibility, and User Guide dimensions, zoom, theme, and opacity across sessions.
+- Both windows support X-Plane's VR floating window layer (grab with VR controllers to place in 3D cockpit space without corrupting 2D screen coordinates).
 
 ---
 
-*BLU-fx Modernization maintained by Steve Goldberg* (<mono>@slgoldberg</mono>). *Built with ImgWindow v2 and ImGee UX.*
+*BLU-fx maintained by Steve Goldberg* (<mono>@slgoldberg</mono>). *Original plugin by Matteo Hausner. Built with ImgWindow v2 and ImGee UX.*
