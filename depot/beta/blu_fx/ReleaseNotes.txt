@@ -1,3 +1,35 @@
+BLU-fx v2.1.0b2  (packaged on Tue Dec 1 2026)
+===============================================================================
+
+HIGHLIGHTS FOR THIS RELEASE (v2.1.0b2):
+
+  * Crisp ImGui Split-Screen Viewport Badges:
+    - Replaced legacy XPLM bitmap text with sleek, rounded dark-glass ImGui
+      pills ("RAW" and "BLU-fx") straddling the split hairline, tracking wipe
+      position, orientation, and side-flip live (including when Settings is
+      popped out to another monitor).
+    - Automatically hidden when Settings closes, in Full preview, during Hold
+      for Full View, or when the divider eye is toggled off.
+
+  * Smarter Split Orientation Control:
+    - Left-click toggles Vertical <-> Horizontal in one click.
+    - Right-click flips RAW <-> BLU-fx sides directly.
+    - Scroll wheel while hovered steps smoothly through all four layouts.
+
+  * Three New v2.1 Showcase Presets (21 Total, 3x7 Grid):
+    - Golden Pop: Rich golden-hour color grade with lifted cockpit shadows,
+      tamed clouds, vibrance, and crisp sharpening.
+    - XP12 Cockpit Lift: Brightens dark X-Plane 12 instrument panels and
+      sharpens gauges while preserving bright skies.
+    - Crisp Daylight: Natural high-clarity daylight with subtle warmth,
+      vibrant terrain, filmic cloud roll-off, and crisp edges.
+
+  * Refreshed v2.1 User Guide & Illustrated PDF:
+    - Updated in-sim User Guide and bundled PDF with fresh v2.1 screenshots
+      (including exterior and cockpit split-screen comparisons) and full
+      documentation for all new adjustments, effects, and commands.
+
+===============================================================================
 BLU-fx v2.1.0b1  (packaged on Fri Nov 27 2026)
 ===============================================================================
 
