@@ -28,7 +28,7 @@
 #define NAME_BLANK "      "           /* to align multi-line log entries :-) */
 #define NAME_LOWERCASE "blu_fx"
 
-#define VERSION "2.1.0b1"
+#define VERSION "2.1.0b2"
 #define VERSION_BLANK "     "         /* to align multi-line log entries :-) */
 
 // Define qualified name that includes version (e.g., "BLU-fx v1.3.0")
@@ -97,6 +97,9 @@ enum BLUfxPresets_t
     PRESET_VINTAGE_FILM,
     PRESET_COLORLESS,
     PRESET_MONOCHROME,
+    PRESET_GOLDEN_POP,
+    PRESET_COCKPIT_LIFT,
+    PRESET_CRISP_DAYLIGHT,
     PRESET_MAX
 };
 

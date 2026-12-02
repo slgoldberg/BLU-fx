@@ -17,6 +17,7 @@
 #include "ImgFontAtlas.h"
 
 #include <climits>
+#include <cmath>
 #include <cstring>
 #include <cstdio>
 #include <algorithm>
@@ -332,6 +333,161 @@ void TeardownImGui()
 }
 
 // ============================================================================
+// SplitBadgeImgWindow: Crisp ImGui RAW / BLU-fx Pill Overlay on Split Line
+// ============================================================================
+class SplitBadgeImgWindow : public ImgWindow {
+public:
+    SplitBadgeImgWindow()
+        : ImgWindow(0, 100, 180, 60,
+                    xplm_WindowDecorationNone,
+                    xplm_WindowLayerFloatingWindows,
+                    false) // Never override mouse cursor
+    {
+        SetWindowTitle("BLU-fx Split Badges");
+        ImGuiIO& io = ImGui::GetIO();
+        io.IniFilename = nullptr;
+        io.LogFilename = nullptr;
+
+        ImGuiStyle& style = ImGui::GetStyle();
+        style.WindowPadding = ImVec2(0.0f, 0.0f);
+        style.WindowBorderSize = 0.0f;
+        style.WindowRounding = 0.0f;
+        style.Colors[ImGuiCol_WindowBg] = ImVec4(0.0f, 0.0f, 0.0f, 0.0f);
+    }
+
+    void SyncLayout(bool isHoriz, bool isFlipped, float splitFrac)
+    {
+        int monL = 0, monT = 0, monR = 0, monB = 0;
+        ImgWindow::GetMainMonitorBoundsGlobal(&monL, &monT, &monR, &monB);
+        int monW = monR - monL;
+        int monH = monT - monB;
+        if (monW <= 0 || monH <= 0) return;
+
+        // Pill sizing (matches Roboto Bold 14px inside 24px rounded glass pills):
+        constexpr int kRawW = 48;
+        constexpr int kFxW  = 62;
+        constexpr int kPillH = 24;
+        constexpr int kGapHalf = 8; // 8px from each side of the hairline
+        constexpr int kPad = 4;     // outer breathing room for 1px border & drop shadow
+
+        int left = 0, top = 0, right = 0, bottom = 0;
+        if (isHoriz) {
+            int winW = kFxW + kPad * 2;
+            int winH = kPillH * 2 + kGapHalf * 2 + kPad * 2;
+            int centerX = monL + monW / 2;
+            int divY = monB + (int)((float)monH * (1.0f - splitFrac));
+            left = centerX - winW / 2;
+            top  = divY + winH / 2;
+            if (top > monT - 18) top = monT - 18;
+            if (top - winH < monB + 8) top = monB + 8 + winH;
+            right = left + winW;
+            bottom = top - winH;
+        } else {
+            int leftPillW = isFlipped ? kFxW : kRawW;
+            int winW = kRawW + kFxW + kGapHalf * 2 + kPad * 2;
+            int winH = kPillH + kPad * 2;
+            int divX = monL + (int)((float)monW * splitFrac);
+            // Position so the exact midpoint of the gap between pills aligns with divX:
+            left = divX - (kPad + leftPillW + kGapHalf);
+            if (left < monL + 6) left = monL + 6;
+            if (left + winW > monR - 6) left = monR - 6 - winW;
+            top = monT - 20;
+            if (top - winH < monB + 12) top = monB + 12 + winH;
+            right = left + winW;
+            bottom = top - winH;
+        }
+
+        if (left != mLastL || top != mLastT || right != mLastR || bottom != mLastB) {
+            mLastL = left; mLastT = top; mLastR = right; mLastB = bottom;
+            SetWindowGeometry(left, top, right, bottom);
+        }
+        mIsHoriz = isHoriz;
+        mIsFlipped = isFlipped;
+    }
+
+protected:
+    ImGuiWindowFlags_ beforeBegin() override
+    {
+        ImGui::GetIO().IniFilename = nullptr;
+        return (ImGuiWindowFlags_)(ImGuiWindowFlags_NoDecoration |
+                                  ImGuiWindowFlags_NoBackground |
+                                  ImGuiWindowFlags_NoInputs |
+                                  ImGuiWindowFlags_NoMove |
+                                  ImGuiWindowFlags_NoNav |
+                                  ImGuiWindowFlags_NoSavedSettings |
+                                  ImGuiWindowFlags_NoFocusOnAppearing |
+                                  ImGuiWindowFlags_NoBringToFrontOnFocus);
+    }
+
+    void buildInterface() override
+    {
+        ImDrawList* dl = ImGui::GetWindowDrawList();
+        const ImVec2 winPos = ImGui::GetWindowPos();
+        const ImVec2 winSz  = ImGui::GetWindowSize();
+
+        constexpr float kRawW = 48.0f;
+        constexpr float kFxW  = 62.0f;
+        constexpr float kPillH = 24.0f;
+        constexpr float kGap = 16.0f;
+        constexpr float kPad = 4.0f;
+        constexpr float kRounding = 6.0f;
+
+        if (IM_BOLD_FONT) ImGui::PushFont(IM_BOLD_FONT);
+
+        auto drawPill = [&](const char* text, float x, float y, float w, float h, ImU32 borderCol, ImU32 textCol) {
+            const ImVec2 p0(winPos.x + x, winPos.y + y);
+            const ImVec2 p1(p0.x + w, p0.y + h);
+            // Soft drop shadow:
+            dl->AddRectFilled(ImVec2(p0.x + 1.0f, p0.y + 1.5f), ImVec2(p1.x + 1.0f, p1.y + 1.5f),
+                              IM_COL32(0, 0, 0, 115), kRounding);
+            // Translucent dark-glass pill body:
+            dl->AddRectFilled(p0, p1, IM_COL32(14, 18, 26, 212), kRounding);
+            // Crisp 1px accent outline:
+            dl->AddRect(p0, p1, borderCol, kRounding, 0, 1.0f);
+            // Centered bold label:
+            const ImVec2 ts = ImGui::CalcTextSize(text);
+            const ImVec2 tp(std::floor(p0.x + (w - ts.x) * 0.5f), std::floor(p0.y + (h - ts.y) * 0.5f));
+            dl->AddText(tp, textCol, text);
+        };
+
+        const ImU32 rawBorder = IM_COL32(190, 200, 215, 165);
+        const ImU32 rawText   = IM_COL32(232, 238, 246, 245);
+        const ImU32 fxBorder  = IM_COL32(72, 184, 255, 225);
+        const ImU32 fxText    = IM_COL32(132, 226, 255, 255);
+
+        if (mIsHoriz) {
+            float rawX = (winSz.x - kRawW) * 0.5f;
+            float fxX  = (winSz.x - kFxW) * 0.5f;
+            float topY = kPad;
+            float botY = kPad + kPillH + kGap;
+            if (!mIsFlipped) {
+                drawPill("RAW",    rawX, topY, kRawW, kPillH, rawBorder, rawText);
+                drawPill("BLU-fx", fxX,  botY, kFxW,  kPillH, fxBorder,  fxText);
+            } else {
+                drawPill("BLU-fx", fxX,  topY, kFxW,  kPillH, fxBorder,  fxText);
+                drawPill("RAW",    rawX, botY, kRawW, kPillH, rawBorder, rawText);
+            }
+        } else {
+            float y = kPad;
+            if (!mIsFlipped) {
+                drawPill("RAW",    kPad,              y, kRawW, kPillH, rawBorder, rawText);
+                drawPill("BLU-fx", kPad + kRawW + kGap, y, kFxW,  kPillH, fxBorder,  fxText);
+            } else {
+                drawPill("BLU-fx", kPad,              y, kFxW,  kPillH, fxBorder,  fxText);
+                drawPill("RAW",    kPad + kFxW + kGap, y, kRawW, kPillH, rawBorder, rawText);
+            }
+        }
+
+        if (IM_BOLD_FONT) ImGui::PopFont();
+    }
+
+private:
+    bool mIsHoriz = false;
+    bool mIsFlipped = false;
+    int mLastL = 0, mLastT = 0, mLastR = 0, mLastB = 0;
+};
+
+// ============================================================================
 // SettingsImgWindow Implementation
 // ============================================================================
 
@@ -417,11 +573,52 @@ SettingsImgWindow::SettingsImgWindow()
 
 SettingsImgWindow::~SettingsImgWindow()
 {
+    mSplitBadgeWindow.reset();
     if (mFlightLoopId) {
         XPLMDestroyFlightLoop(mFlightLoopId);
         mFlightLoopId = nullptr;
     }
     UpdateMenuCheckmarks();
+}
+
+void SettingsImgWindow::SetVisible(bool inIsVisible)
+{
+    ImgWindow::SetVisible(inIsVisible);
+    if (!inIsVisible) {
+        hideSplitBadgeOverlay();
+    }
+}
+
+void SettingsImgWindow::hideSplitBadgeOverlay()
+{
+    if (mSplitBadgeWindow && mSplitBadgeWindow->GetVisible()) {
+        mSplitBadgeWindow->SetVisible(false);
+    }
+}
+
+void SettingsImgWindow::updateSplitBadgeOverlay()
+{
+    const bool showBadges = GetVisible() &&
+                            (postProcesssingEnabled != 0) &&
+                            (sPreviewMode == PREVIEW_MODE_SPLIT) &&
+                            sShowSplitDivider &&
+                            !sMomentaryFullView;
+    if (!showBadges) {
+        hideSplitBadgeOverlay();
+        return;
+    }
+
+    if (!mSplitBadgeWindow) {
+        ImGuiContext* prevCtx = ImGui::GetCurrentContext();
+        mSplitBadgeWindow = std::make_unique<SplitBadgeImgWindow>();
+        ImGui::SetCurrentContext(prevCtx);
+    }
+
+    float splitFrac = (sPreviewSplitPosition < 0.05f) ? 0.05f : ((sPreviewSplitPosition > 0.95f) ? 0.95f : sPreviewSplitPosition);
+    mSplitBadgeWindow->SyncLayout(sPreviewSplitOrientation == SPLIT_ORIENT_HORIZONTAL, sPreviewSplitFlipped, splitFrac);
+    if (!mSplitBadgeWindow->GetVisible()) {
+        mSplitBadgeWindow->SetVisible(true);
+    }
 }
 
 void SettingsImgWindow::RequestClose()
@@ -796,31 +993,45 @@ void SettingsImgWindow::buildInterface()
 
         ImGui::SameLine(orientX);
         if (ImGui::ButtonLink(isHoriz ? ICON_FA_ARROWS_ALT_V "##orient" : ICON_FA_ARROWS_ALT_H "##orient", ImVec2(orientBtnWidth, 0.0f))) {
-            // Cycle through all 4 split layouts: V(Raw|FX) -> V(FX|Raw) -> H(Raw/FX) -> H(FX/Raw)
-            if (!isHoriz && !sPreviewSplitFlipped) {
-                sPreviewSplitFlipped = true;
-            } else if (!isHoriz && sPreviewSplitFlipped) {
-                sPreviewSplitOrientation = SPLIT_ORIENT_HORIZONTAL;
-                sPreviewSplitFlipped = false;
-            } else if (isHoriz && !sPreviewSplitFlipped) {
-                sPreviewSplitFlipped = true;
-            } else {
-                sPreviewSplitOrientation = SPLIT_ORIENT_VERTICAL;
-                sPreviewSplitFlipped = false;
-            }
+            // Left-click: crisp 1-click toggle between Vertical and Horizontal
+            sPreviewSplitOrientation = isHoriz ? SPLIT_ORIENT_VERTICAL : SPLIT_ORIENT_HORIZONTAL;
             SavePreferences();
         }
-        if (!IsWindowMoving() && ImGui::IsItemHovered() && ImGui::IsMouseClicked(ImGuiMouseButton_Right)) {
-            sPreviewSplitFlipped = !sPreviewSplitFlipped;
-            SavePreferences();
+        if (!IsWindowMoving() && ImGui::IsItemHovered()) {
+            // Right-click: flip RAW <-> BLU-fx sides directly
+            if (ImGui::IsMouseClicked(ImGuiMouseButton_Right)) {
+                sPreviewSplitFlipped = !sPreviewSplitFlipped;
+                SavePreferences();
+            }
+            // Mouse-wheel: step smoothly forward/backward across all 4 split layouts
+            float wheel = ImGui::GetIO().MouseWheel;
+            if (wheel != 0.0f) {
+                int modeIdx = (isHoriz ? 2 : 0) + (sPreviewSplitFlipped ? 1 : 0);
+                modeIdx = (modeIdx + (wheel < 0.0f ? 1 : 3)) % 4;
+                sPreviewSplitOrientation = (modeIdx >= 2) ? SPLIT_ORIENT_HORIZONTAL : SPLIT_ORIENT_VERTICAL;
+                sPreviewSplitFlipped = ((modeIdx % 2) != 0);
+                SavePreferences();
+            }
         }
         ImGui::TimedTooltip::TextMD(isHoriz
             ? (sPreviewSplitFlipped
-                ? "**Split Layout:** Horizontal (`BLU-fx` on top, `RAW` on bottom).\nClick to cycle orientation & side (right-click to flip sides)."
-                : "**Split Layout:** Horizontal (`RAW` on top, `BLU-fx` on bottom).\nClick to cycle orientation & side (right-click to flip sides).")
+                ? "**Split Layout:** Horizontal (`BLU-fx` on top, `RAW` on bottom).\n"
+                  "* **Click:** Toggle Vertical / Horizontal\n"
+                  "* **Right-click:** Flip `RAW` / `BLU-fx` sides\n"
+                  "* **Scroll wheel:** Step through all 4 layouts"
+                : "**Split Layout:** Horizontal (`RAW` on top, `BLU-fx` on bottom).\n"
+                  "* **Click:** Toggle Vertical / Horizontal\n"
+                  "* **Right-click:** Flip `RAW` / `BLU-fx` sides\n"
+                  "* **Scroll wheel:** Step through all 4 layouts")
             : (sPreviewSplitFlipped
-                ? "**Split Layout:** Vertical (`BLU-fx` on left, `RAW` on right).\nClick to cycle orientation & side (right-click to flip sides)."
-                : "**Split Layout:** Vertical (`RAW` on left, `BLU-fx` on right).\nClick to cycle orientation & side (right-click to flip sides)."));
+                ? "**Split Layout:** Vertical (`BLU-fx` on left, `RAW` on right).\n"
+                  "* **Click:** Toggle Vertical / Horizontal\n"
+                  "* **Right-click:** Flip `RAW` / `BLU-fx` sides\n"
+                  "* **Scroll wheel:** Step through all 4 layouts"
+                : "**Split Layout:** Vertical (`RAW` on left, `BLU-fx` on right).\n"
+                  "* **Click:** Toggle Vertical / Horizontal\n"
+                  "* **Right-click:** Flip `RAW` / `BLU-fx` sides\n"
+                  "* **Scroll wheel:** Step through all 4 layouts"));
 
         ImGui::SameLine(eyeX);
         if (ImGui::ButtonLink(sShowSplitDivider ? ICON_FA_EYE "##div" : ICON_FA_EYE_SLASH "##div", ImVec2(eyeBtnWidth, 0.0f))) {
@@ -1735,7 +1946,7 @@ void SettingsImgWindow::buildInterface()
     ImGui::Spacing();
 
     // ------------------------------------------------------------------------
-    // Section 2: Presets (Compact 3-Column x 6-Row Grid)
+    // Section 2: Presets (Compact 3-Column x 7-Row Grid -- 3 New v2.1 + 18 Classic)
     // ------------------------------------------------------------------------
     if (IM_BOLD_FONT) ImGui::PushFont(IM_BOLD_FONT);
     ImGui::TextUnformatted("Presets");
@@ -1743,7 +1954,7 @@ void SettingsImgWindow::buildInterface()
     ImGui::TimedTooltip::TextMD("Click any preset button below to immediately apply that style (click again to toggle off).");
 
     ImGui::BeginGroup();
-    // 1-boxel subtle navy border + comfortable vertical padding for 3x6 preset buttons:
+    // 1-boxel subtle navy border + comfortable vertical padding for 3x7 preset buttons:
     ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(4.0f, 3.5f));
     ImGui::PushStyleVar(ImGuiStyleVar_CellPadding, ImVec2(3.0f, 2.0f));
@@ -1751,14 +1962,17 @@ void SettingsImgWindow::buildInterface()
 
     if (IM_SMALLER_FONT) ImGui::PushFont(IM_SMALLER_FONT);
     if (ImGui::BeginTable("##PresetsGrid", 3, ImGuiTableFlags_SizingStretchSame)) {
-        // Render the 18 curated presets in 3 columns x 6 rows (column-major reading order):
-        const int rowCount = 6;
-        for (int row = 0; row < rowCount; ++row) {
+        // Row 0 spotlights the 3 new v2.1 showcase presets; Rows 1..6 show the 18 classic presets in column-major order:
+        static const int kNewV21Row[3] = { PRESET_GOLDEN_POP, PRESET_COCKPIT_LIFT, PRESET_CRISP_DAYLIGHT };
+        const int classicRows = 6;
+        const int totalRows = classicRows + 1;
+        for (int row = 0; row < totalRows; ++row) {
             ImGui::TableNextRow();
             for (int col = 0; col < 3; ++col) {
                 ImGui::TableSetColumnIndex(col);
-                int pIdx = PRESET_POLAROID + col * rowCount + row;
+                int pIdx = (row == 0) ? kNewV21Row[col] : (PRESET_POLAROID + col * classicRows + (row - 1));
                 if (pIdx >= PRESET_MAX) continue;
+                const bool isNewV21Preset = (row == 0);
 
                 bool isBasePreset = (s_ActiveCuratedPresetIdx == pIdx);
                 bool isExactMatch = isBasePreset && isActivePreset(&BLUfxPresets[pIdx]);
@@ -1808,18 +2022,19 @@ void SettingsImgWindow::buildInterface()
                     }
                 }
 
+                const char* newPrefix = isNewV21Preset ? "<badge cyan>New in v2.1</badge>  " : "";
                 if (isExactMatch) {
                     ImGui::TimedTooltip::TextMD(
-                        "Active preset: **%s**\n%s\n\n*(Click again to toggle off and revert to previous settings)*",
-                        BLUfxPresetNames[pIdx], BLUfxPresetDescriptions[pIdx]);
+                        "%sActive preset: **%s**\n%s\n\n*(Click again to toggle off and revert to previous settings)*",
+                        newPrefix, BLUfxPresetNames[pIdx], BLUfxPresetDescriptions[pIdx]);
                 } else if (isBasePreset) {
                     ImGui::TimedTooltip::TextMD(
-                        "Base preset: **%s (tweaked)**\n%s\n\n*(Click to toggle off and revert to previous settings)*",
-                        BLUfxPresetNames[pIdx], BLUfxPresetDescriptions[pIdx]);
+                        "%sBase preset: **%s (tweaked)**\n%s\n\n*(Click to toggle off and revert to previous settings)*",
+                        newPrefix, BLUfxPresetNames[pIdx], BLUfxPresetDescriptions[pIdx]);
                 } else {
                     ImGui::TimedTooltip::TextMD(
-                        "**%s**\n%s\n\n*(Click to apply this preset)*",
-                        BLUfxPresetNames[pIdx], BLUfxPresetDescriptions[pIdx]);
+                        "%s**%s**\n%s\n\n*(Click to apply this preset)*",
+                        newPrefix, BLUfxPresetNames[pIdx], BLUfxPresetDescriptions[pIdx]);
                 }
 
                 if (isExactMatch || isBasePreset) {
@@ -1972,6 +2187,9 @@ void SettingsImgWindow::buildInterface()
     }
 
     ImGui::PopStyleVar(2); // Pop ItemSpacing and FramePadding
+
+    // Sync floating crisp ImGui RAW / BLU-fx split-screen badge overlay:
+    updateSplitBadgeOverlay();
 
     // ------------------------------------------------------------------------
     // Dynamic Height Shrink-Wrapping (No-Eyeballing Auto-Fit)

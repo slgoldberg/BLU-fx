@@ -16,6 +16,7 @@
 
 #include "ImgWindow.h"
 #include "contrib.h"
+#include <memory>
 
 // Font slot macros matching sample-code/InitializeImGui.cpp:
 #define IM_FONT_SLOT(i)       ((ImGui::GetIO().Fonts && (i) < ImGui::GetIO().Fonts->Fonts.Size) ? ImGui::GetIO().Fonts->Fonts[i] : nullptr)
@@ -46,6 +47,8 @@
 bool InitializeImGui();
 void TeardownImGui();
 
+class SplitBadgeImgWindow;
+
 class SettingsImgWindow : public ImgWindow {
 public:
     static constexpr int DEFAULT_LEFT_OFFSET = 10;
@@ -56,7 +59,7 @@ public:
     static constexpr int DEFAULT_HEIGHT      = 555;
 #else
     static constexpr int DEFAULT_WIDTH       = 485;
-    static constexpr int DEFAULT_HEIGHT      = 505;
+    static constexpr int DEFAULT_HEIGHT      = 532;
 #endif
 #else
     static constexpr int DEFAULT_WIDTH       = 430;
@@ -65,6 +68,8 @@ public:
 
     SettingsImgWindow();
     ~SettingsImgWindow() override;
+
+    void SetVisible(bool inIsVisible) override;
 
     // Resets the window to its default top-left position and dimensions
     // whenever reopened (since we intentionally do not persist window position yet):
@@ -84,6 +89,10 @@ private:
     XPLMFlightLoopID mFlightLoopId = nullptr;
     XPLMWindowPositioningMode mPendingMode = (XPLMWindowPositioningMode)-1;
     bool mShowCloseConfirmModal = false;
+    std::unique_ptr<SplitBadgeImgWindow> mSplitBadgeWindow;
+
+    void updateSplitBadgeOverlay();
+    void hideSplitBadgeOverlay();
 
     static float FlightLoopCallback(float inElapsedSinceLastCall,
                                     float inElapsedTimeSinceLastFlightLoop,

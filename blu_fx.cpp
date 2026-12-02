@@ -91,7 +91,10 @@ const char* const BLUfxPresetNames[PRESET_MAX] =
     "Cold Winter",
     "Vintage Film",
     "Colorless",
-    "Monochrome"
+    "Monochrome",
+    "Golden Pop",
+    "XP12 Cockpit Lift",
+    "Crisp Daylight"
 };
 
 const char* const BLUfxPresetDescriptions[PRESET_MAX] =
@@ -115,7 +118,10 @@ const char* const BLUfxPresetDescriptions[PRESET_MAX] =
     "Icy blue shadows and high-contrast highlights for freezing weather.",
     "Classic celluloid emulsion with gentle vignette and softened contrast.",
     "Near-complete desaturation preserving subtle hints of color.",
-    "High-contrast black-and-white fine-art photography grade."
+    "High-contrast black-and-white fine-art photography grade.",
+    "Rich golden-hour pop with lifted cockpit shadows, tamed clouds, vibrance, and crisp detail.",
+    "Brightens dark X-Plane 12 instrument panels and sharpens gauges while preserving bright skies.",
+    "Natural high-clarity daylight with subtle warmth, vibrant terrain, filmic clouds, and crisp edges."
 };
 
 BLUfxPreset BLUfxPresets [PRESET_MAX] =
@@ -440,6 +446,87 @@ BLUfxPreset BLUfxPresets [PRESET_MAX] =
         DEFAULT_RALEIGH_SCALE, // raleigh scale
         DEFAULT_MAX_FRAME_RATE, // default frame rate
         DEFAULT_DISABLE_CINEMA_VERITE_TIME, // default CV disable time
+    },
+    // PRESET_GOLDEN_POP (v2.1 showcase -- inspired by Steve's blu_fx-extras.ini)
+    {
+        -0.04f, // brightness
+        1.10f, // contrast
+        1.28f, // saturation
+        0.0f, // red scale
+        0.0f, // green scale
+        0.0f, // blue scale
+        0.0f, // red offset
+        0.0f, // green offset
+        0.0f, // blue offset
+        0.16f, // vignette
+        DEFAULT_RALEIGH_SCALE,
+        DEFAULT_MAX_FRAME_RATE,
+        DEFAULT_DISABLE_CINEMA_VERITE_TIME,
+        0.42f, // shadows
+        -0.24f, // highlights
+        1.00f, // gammaVal
+        0.02f, // temperature
+        0.00f, // tint
+        0.40f, // vibrance
+        1.00f, // sharpen
+        0.00f, // filmGrain
+        0,     // filmicRolloff
+        1,     // nightFilterEnabled
+        0.13f, // nightFilterStrength
+    },
+    // PRESET_COCKPIT_LIFT (v2.1 showcase -- brightens dark XP12 cockpits without blowing out sky)
+    {
+        0.00f, // brightness
+        1.04f, // contrast
+        1.00f, // saturation
+        0.0f, // red scale
+        0.0f, // green scale
+        0.0f, // blue scale
+        0.0f, // red offset
+        0.0f, // green offset
+        0.0f, // blue offset
+        0.00f, // vignette
+        DEFAULT_RALEIGH_SCALE,
+        DEFAULT_MAX_FRAME_RATE,
+        DEFAULT_DISABLE_CINEMA_VERITE_TIME,
+        0.55f, // shadows
+        -0.20f, // highlights
+        1.08f, // gammaVal
+        0.04f, // temperature
+        0.00f, // tint
+        0.18f, // vibrance
+        0.45f, // sharpen
+        0.00f, // filmGrain
+        1,     // filmicRolloff
+        0,     // nightFilterEnabled
+        DEFAULT_NIGHT_FILTER_STRENGTH,
+    },
+    // PRESET_CRISP_DAYLIGHT (v2.1 showcase -- vibrant natural daylight with filmic clouds & sharpening)
+    {
+        0.00f, // brightness
+        1.08f, // contrast
+        1.05f, // saturation
+        0.0f, // red scale
+        0.0f, // green scale
+        0.0f, // blue scale
+        0.0f, // red offset
+        0.0f, // green offset
+        0.0f, // blue offset
+        0.08f, // vignette
+        DEFAULT_RALEIGH_SCALE,
+        DEFAULT_MAX_FRAME_RATE,
+        DEFAULT_DISABLE_CINEMA_VERITE_TIME,
+        0.22f, // shadows
+        -0.18f, // highlights
+        1.06f, // gammaVal
+        0.08f, // temperature
+        0.00f, // tint
+        0.35f, // vibrance
+        0.55f, // sharpen
+        0.00f, // filmGrain
+        1,     // filmicRolloff
+        0,     // nightFilterEnabled
+        DEFAULT_NIGHT_FILTER_STRENGTH,
     }
 };
 
@@ -899,12 +986,8 @@ static int PostProcessingCallback(XPLMDrawingPhase inPhase, int inIsBefore, void
     }
     glEnd();
 
-    // Optional divider hairline + embossed RAW / BLU-fx legend badges at the split boundary:
-    bool drawSplitBadges = (isSplitActive && sShowSplitDivider && splitFrac > 0.01f && splitFrac < 0.99f);
-    float rawTextX = 0.0f, rawTextY = 0.0f;
-    float fxTextX  = 0.0f, fxTextY  = 0.0f;
-
-    if (drawSplitBadges) {
+    // Optional divider hairline at the split boundary (crisp ImGui RAW/BLU-fx pills are rendered by SplitBadgeImgWindow):
+    if (isSplitActive && sShowSplitDivider && splitFrac > 0.01f && splitFrac < 0.99f) {
         glUseProgram(0);
         glDisable(GL_TEXTURE_2D);
         glEnable(GL_BLEND);
@@ -932,79 +1015,6 @@ static int PostProcessingCallback(XPLMDrawingPhase inPhase, int inIsBefore, void
             glVertex2f(divX, (GLfloat)y);
         }
         glEnd();
-
-        // Measure proportional font labels for RAW and BLU-fx badges:
-        int fontH = 10;
-        XPLMGetFontDimensions(xplmFont_Proportional, NULL, &fontH, NULL);
-        const float rawW = XPLMMeasureString(xplmFont_Proportional, "RAW", 3);
-        const float fxW  = XPLMMeasureString(xplmFont_Proportional, "BLU-fx", 6);
-        const float padX = 7.0f;
-        const float padY = 4.0f;
-        const float pillH = (float)fontH + padY * 2.0f;
-        const float rawPillW = rawW + padX * 2.0f;
-        const float fxPillW  = fxW  + padX * 2.0f;
-        const float gapFromLine = 8.0f;
-
-        float rawBoxL = 0.0f, rawBoxB = 0.0f;
-        float fxBoxL  = 0.0f, fxBoxB  = 0.0f;
-
-        if (sPreviewSplitOrientation == SPLIT_ORIENT_HORIZONTAL) {
-            float divY = (float)y * (1.0f - splitFrac);
-            float centerX = (float)x * 0.5f;
-            float topB = divY + gapFromLine;
-            float botB = divY - gapFromLine - pillH;
-            if (topB + pillH > (float)y - 24.0f) topB = (float)y - 24.0f - pillH;
-            if (botB < 12.0f) botB = 12.0f;
-            if (!sPreviewSplitFlipped) {
-                rawBoxL = centerX - rawPillW * 0.5f; rawBoxB = topB;
-                fxBoxL  = centerX - fxPillW * 0.5f;  fxBoxB  = botB;
-            } else {
-                fxBoxL  = centerX - fxPillW * 0.5f;  fxBoxB  = topB;
-                rawBoxL = centerX - rawPillW * 0.5f; rawBoxB = botB;
-            }
-        } else {
-            float divX = (float)x * splitFrac;
-            float baseB = (float)y - 54.0f - pillH;
-            if (baseB < 20.0f) baseB = 20.0f;
-            if (!sPreviewSplitFlipped) {
-                rawBoxL = divX - gapFromLine - rawPillW; rawBoxB = baseB;
-                fxBoxL  = divX + gapFromLine;            fxBoxB  = baseB;
-            } else {
-                fxBoxL  = divX - gapFromLine - fxPillW;  fxBoxB  = baseB;
-                rawBoxL = divX + gapFromLine;            rawBoxB = baseB;
-            }
-            if (rawBoxL < 8.0f) rawBoxL = 8.0f;
-            if (rawBoxL + rawPillW > (float)x - 8.0f) rawBoxL = (float)x - 8.0f - rawPillW;
-            if (fxBoxL < 8.0f) fxBoxL = 8.0f;
-            if (fxBoxL + fxPillW > (float)x - 8.0f) fxBoxL = (float)x - 8.0f - fxPillW;
-        }
-
-        auto drawPillBox = [](float l, float b, float w, float h, float br, float bg, float bb, float ba) {
-            // Subtle dark translucent backing plate:
-            glColor4f(0.06f, 0.08f, 0.12f, 0.60f);
-            glBegin(GL_QUADS);
-            glVertex2f(l,     b);
-            glVertex2f(l,     b + h);
-            glVertex2f(l + w, b + h);
-            glVertex2f(l + w, b);
-            glEnd();
-            // Crisp 1px accent outline:
-            glColor4f(br, bg, bb, ba);
-            glBegin(GL_LINE_LOOP);
-            glVertex2f(l + 0.5f,     b + 0.5f);
-            glVertex2f(l + 0.5f,     b + h - 0.5f);
-            glVertex2f(l + w - 0.5f, b + h - 0.5f);
-            glVertex2f(l + w - 0.5f, b + 0.5f);
-            glEnd();
-        };
-
-        drawPillBox(rawBoxL, rawBoxB, rawPillW, pillH, 0.78f, 0.82f, 0.88f, 0.45f);
-        drawPillBox(fxBoxL,  fxBoxB,  fxPillW,  pillH, 0.32f, 0.74f, 1.00f, 0.80f);
-
-        rawTextX = rawBoxL + padX;
-        rawTextY = rawBoxB + padY + 1.0f;
-        fxTextX  = fxBoxL  + padX;
-        fxTextY  = fxBoxB  + padY + 1.0f;
     }
 
     glMatrixMode(GL_PROJECTION);
@@ -1014,13 +1024,6 @@ static int PostProcessingCallback(XPLMDrawingPhase inPhase, int inIsBefore, void
     glPopAttrib();
 
     glUseProgram(0);
-
-    if (drawSplitBadges) {
-        float rawCol[3] = { 0.86f, 0.89f, 0.94f };
-        float fxCol[3]  = { 0.52f, 0.88f, 1.00f };
-        XPLMDrawString(rawCol, (int)rawTextX, (int)rawTextY, "RAW", NULL, xplmFont_Proportional);
-        XPLMDrawString(fxCol,  (int)fxTextX,  (int)fxTextY,  "BLU-fx", NULL, xplmFont_Proportional);
-    }
 
     return 1;
 }
