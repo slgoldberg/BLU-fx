@@ -503,7 +503,7 @@ static WindowGeometry CalcDefaultSettingsGeometry()
     ImgWindow::GetMainMonitorBoundsGlobal(&screenL, &screenT, &screenR, &screenB);
 
     int w = SettingsImgWindow::DEFAULT_WIDTH;
-    int h = (sLastAutoHeight >= 350 && sLastAutoHeight <= 1200)
+    int h = (sLastAutoHeight >= 260 && sLastAutoHeight <= 1200)
           ? sLastAutoHeight
           : (SettingsImgWindow::DEFAULT_HEIGHT + (LEGACY_FEATURES ? 180 : 0));
 
@@ -538,9 +538,9 @@ SettingsImgWindow::SettingsImgWindow()
                 true) // Enable ImGui mouse cursor handoff!
 {
     SetWindowTitle(NAME " v" VERSION " - Settings");
-    // Allow programmatic shrink-wrapping down to 360px while preventing user resize handles:
+    // Allow programmatic shrink-wrapping down to 260px while preventing user resize handles:
     int minW = SettingsImgWindow::DEFAULT_WIDTH;
-    int minH = 360;
+    int minH = 260;
     if (LEGACY_FEATURES) {
         minH += 180;
     }
@@ -1218,10 +1218,8 @@ void SettingsImgWindow::buildInterface()
 
 #else
     // ------------------------------------------------------------------------
-    // Solo Accordion Post-Processing Panels (1 open at a time; all active)
+    // Independently Collapsible Post-Processing Panels (1, 2, or all 3 open)
     // ------------------------------------------------------------------------
-    static int s_OpenPanel = 0; // 0 = Tone & Color, 1 = RGB Channels, 2 = Optics & Effects
-
     auto isNear = [](float a, float b) { return std::abs(a - b) < 0.005f; };
     auto appendVal = [&](std::string& s, const char* tag, float val, float defVal, bool signedFmt = true) {
         if (isNear(val, defVal)) return;
@@ -1270,9 +1268,9 @@ void SettingsImgWindow::buildInterface()
     }
     const bool opticsModified = !opticsSummary.empty();
 
-    auto DrawAccordionHeader = [&](int panelIdx, const char* title, const std::string& summary,
+    auto DrawAccordionHeader = [&](int panelIdx, const char* title, int* openFlag, const std::string& summary,
                                    bool modified, bool* bypassFlag, const char* headerTooltip) -> bool {
-        const bool isOpen = (s_OpenPanel == panelIdx);
+        const bool isOpen = (openFlag && *openFlag != 0);
         const bool isBypassed = (bypassFlag && *bypassFlag);
         const float eyeW = 24.0f;
         const float hdrW = leftColWidth - eyeW - 3.0f;
@@ -1304,7 +1302,10 @@ void SettingsImgWindow::buildInterface()
         label += "##acc_hdr_" + std::to_string(panelIdx);
 
         if (ImGui::ButtonLink(label.c_str(), ImVec2(hdrW, hdrH))) {
-            s_OpenPanel = panelIdx;
+            if (openFlag) {
+                *openFlag = (*openFlag != 0) ? 0 : 1;
+                SavePreferences();
+            }
             ImGui::TimedTooltip::ClearActiveTooltip();
         }
         ImGui::PopStyleVar(1);
@@ -1315,6 +1316,8 @@ void SettingsImgWindow::buildInterface()
             if (!isOpen && modified) {
                 fullTip += "\n\n**Active:** `" + summary + "`";
             }
+            fullTip += isOpen ? "\n\n*(Click to collapse this section)*"
+                              : "\n\n*(Click to expand this section)*";
             ImGui::TimedTooltip::TextMD(fullTip.c_str());
         }
 
@@ -1350,7 +1353,7 @@ void SettingsImgWindow::buildInterface()
     ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, ImVec4(0.34f, 0.68f, 1.00f, 1.00f));
 
     // ---- Panel 0: Tone & Color (9 sliders) ----
-    if (DrawAccordionHeader(0, "Tone & Color", toneSummary, toneModified, &sBypassTone,
+    if (DrawAccordionHeader(0, "Tone & Color", &sSectionToneOpen, toneSummary, toneModified, &sBypassTone,
                             "**Tone & Color:** Primary exposure, shadow/highlight recovery, gamma, white balance, and color intensity.")) {
         if (sBypassTone) ImGui::PushStyleVar(ImGuiStyleVar_Alpha, 0.55f);
         ImGui::PushItemWidth(sliderWidth);
@@ -1388,7 +1391,7 @@ void SettingsImgWindow::buildInterface()
     }
 
     // ---- Panel 1: RGB Channels (6 sliders, color-coded grabs) ----
-    if (DrawAccordionHeader(1, "RGB Channels", rgbSummary, rgbModified, &sBypassRgb,
+    if (DrawAccordionHeader(1, "RGB Channels", &sSectionRgbOpen, rgbSummary, rgbModified, &sBypassRgb,
                             "**RGB Channels:** Per-channel mid-tone curve scale and linear offset (used by classic presets and fine tinting).")) {
         if (sBypassRgb) ImGui::PushStyleVar(ImGuiStyleVar_Alpha, 0.55f);
         ImGui::PushItemWidth(sliderWidth);
@@ -1437,7 +1440,7 @@ void SettingsImgWindow::buildInterface()
     }
 
     // ---- Panel 2: Optics & Effects (Sliders + Toggles with Parameter) ----
-    if (DrawAccordionHeader(2, "Optics & Effects", opticsSummary, opticsModified, &sBypassOptics,
+    if (DrawAccordionHeader(2, "Optics & Effects", &sSectionOpticsOpen, opticsSummary, opticsModified, &sBypassOptics,
                             "**Optics & Effects:** Adaptive sharpening, lens vignette, film grain, highlight roll-off, and night-room filter.")) {
         if (sBypassOptics) ImGui::PushStyleVar(ImGuiStyleVar_Alpha, 0.55f);
         ImGui::PushItemWidth(sliderWidth);
@@ -1478,8 +1481,6 @@ void SettingsImgWindow::buildInterface()
         ImGui::PopItemWidth();
         if (sBypassOptics) ImGui::PopStyleVar(1);
     }
-
-    const float bottomSliderY = ImGui::GetCursorPosY() - ImGui::GetFrameHeight();
 
     ImGui::PopStyleColor(3);
     ImGui::PopStyleVar(1);
@@ -1716,8 +1717,7 @@ void SettingsImgWindow::buildInterface()
     );
 
     const float naturalLoadY = ImGui::GetCursorPosY() + VG;
-    const float alignedLoadY = bottomSliderY - btnHeight - VG;
-    ImGui::SetCursorPosY(std::max(naturalLoadY, alignedLoadY));
+    ImGui::SetCursorPosY(naturalLoadY);
 
     // Distinct forest/emerald green accent for Set as Startup:
     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.20f, 0.52f, 0.30f, 0.85f));
@@ -1758,8 +1758,7 @@ void SettingsImgWindow::buildInterface()
     );
 
     const float naturalSaveY = ImGui::GetCursorPosY() + VG;
-    const float alignedSaveY = bottomSliderY;
-    ImGui::SetCursorPosY(std::max(naturalSaveY, alignedSaveY));
+    ImGui::SetCursorPosY(naturalSaveY);
 
     // Distinct soft steel/slate blue accent for Reload Startup:
     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.25f, 0.42f, 0.60f, 0.85f));
@@ -1946,13 +1945,46 @@ void SettingsImgWindow::buildInterface()
     ImGui::Spacing();
 
     // ------------------------------------------------------------------------
-    // Section 2: Presets (Compact 3-Column x 7-Row Grid -- 3 New v2.1 + 18 Classic)
+    // Section 2: Presets (Collapsible Header + Compact 3x7 Grid)
     // ------------------------------------------------------------------------
-    if (IM_BOLD_FONT) ImGui::PushFont(IM_BOLD_FONT);
-    ImGui::TextUnformatted("Presets");
-    if (IM_BOLD_FONT) ImGui::PopFont();
-    ImGui::TimedTooltip::TextMD("Click any preset button below to immediately apply that style (click again to toggle off).");
+    const bool presetsOpen = (sSectionPresetsOpen != 0);
+    {
+        if (presetsOpen) {
+            ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.18f, 0.30f, 0.46f, 0.92f));
+            ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.22f, 0.36f, 0.55f, 1.00f));
+            ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.24f, 0.40f, 0.60f, 1.00f));
+        } else {
+            ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.14f, 0.18f, 0.24f, 0.85f));
+            ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.20f, 0.26f, 0.35f, 0.95f));
+            ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.22f, 0.30f, 0.42f, 1.00f));
+        }
+        ImGui::PushStyleVar(ImGuiStyleVar_ButtonTextAlign, ImVec2(0.0f, 0.5f));
 
+        std::string presetsHdr = std::string(presetsOpen ? ICON_FA_CHEVRON_DOWN "  Presets" : ICON_FA_CHEVRON_RIGHT "  Presets");
+        if (!presetsOpen) {
+            if (s_ActiveCuratedPresetIdx >= PRESET_POLAROID && s_ActiveCuratedPresetIdx < PRESET_MAX) {
+                bool exactP = isActivePreset(&BLUfxPresets[s_ActiveCuratedPresetIdx]);
+                presetsHdr += std::string("  (") + BLUfxPresetNames[s_ActiveCuratedPresetIdx] + (exactP ? ")" : "*)");
+            } else {
+                presetsHdr += "  (21 built-in)";
+            }
+        }
+        presetsHdr += "##presets_hdr";
+
+        if (ImGui::ButtonLink(presetsHdr.c_str(), ImVec2(-FLT_MIN, ImGui::GetFrameHeight()))) {
+            sSectionPresetsOpen = presetsOpen ? 0 : 1;
+            SavePreferences();
+            ImGui::TimedTooltip::ClearActiveTooltip();
+        }
+        ImGui::PopStyleVar(1);
+        ImGui::PopStyleColor(3);
+
+        ImGui::TimedTooltip::TextMD(presetsOpen
+            ? "**Presets (21 Built-In Styles):**\nClick to collapse and reclaim vertical space (great when viewing multiple slider sections at once)."
+            : "**Presets (21 Built-In Styles):**\nClick to expand the 3x7 preset grid.");
+    }
+
+    if (presetsOpen) {
     ImGui::BeginGroup();
     // 1-boxel subtle navy border + comfortable vertical padding for 3x7 preset buttons:
     ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
@@ -2048,6 +2080,7 @@ void SettingsImgWindow::buildInterface()
     ImGui::PopStyleColor(1);
     ImGui::PopStyleVar(3);
     ImGui::EndGroup();
+    } // end if (presetsOpen)
 
     // ------------------------------------------------------------------------
     // Compatibility & Downgrade Safety Option (Compact Muted Footer)
@@ -2199,8 +2232,8 @@ void SettingsImgWindow::buildInterface()
     int currentH = top - bottom;
     int targetH = (int)(ImGui::GetCursorPosY() + 2.0f);
 
-    // Defensive bounds guard: height must be realistic (min 350px, max 1200px)
-    constexpr int minValidH = 350;
+    // Defensive bounds guard: height must be realistic (min 260px, max 1200px)
+    constexpr int minValidH = 260;
     constexpr int maxValidH = 1200;
     if (targetH >= minValidH && targetH <= maxValidH) {
         sLastAutoHeight = targetH;

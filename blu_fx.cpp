@@ -1316,6 +1316,10 @@ int sConfirmOnClose = 1; // 1 = prompt with confirmation dialog when closing wit
 int sMirrorLegacyIni = 1; // 1 = mirror active profile to root blu_fx.ini for v1.x downgrade safety; 0 = disabled
 int sWindowLeft = -1;
 int sWindowTop = -1;
+int sSectionToneOpen = 1;
+int sSectionRgbOpen = 0;
+int sSectionOpticsOpen = 0;
+int sSectionPresetsOpen = 1;
 int sDocViewerLeft = -1;
 int sDocViewerTop = -1;
 int sDocViewerWidth = 0;
@@ -1393,6 +1397,10 @@ bool SavePreferences(void)
     fprintf(fp, "mirrorLegacyIni=%d\n", sMirrorLegacyIni);
     fprintf(fp, "windowLeft=%d\n", sWindowLeft);
     fprintf(fp, "windowTop=%d\n", sWindowTop);
+    fprintf(fp, "sectionToneOpen=%d\n", sSectionToneOpen);
+    fprintf(fp, "sectionRgbOpen=%d\n", sSectionRgbOpen);
+    fprintf(fp, "sectionOpticsOpen=%d\n", sSectionOpticsOpen);
+    fprintf(fp, "sectionPresetsOpen=%d\n", sSectionPresetsOpen);
     if (sDocViewerLeft >= 0 && sDocViewerTop >= 0 && sDocViewerWidth >= 480 && sDocViewerHeight >= 300) {
         fprintf(fp, "docViewerLeft=%d\n", sDocViewerLeft);
         fprintf(fp, "docViewerTop=%d\n", sDocViewerTop);
@@ -1476,6 +1484,14 @@ bool LoadPreferences(void)
             sWindowLeft = atoi(val);
         } else if (strcmp(key, "windowTop") == 0 || strcmp(key, "windowY") == 0) {
             sWindowTop = atoi(val);
+        } else if (strcmp(key, "sectionToneOpen") == 0) {
+            sSectionToneOpen = (atoi(val) != 0) ? 1 : 0;
+        } else if (strcmp(key, "sectionRgbOpen") == 0) {
+            sSectionRgbOpen = (atoi(val) != 0) ? 1 : 0;
+        } else if (strcmp(key, "sectionOpticsOpen") == 0) {
+            sSectionOpticsOpen = (atoi(val) != 0) ? 1 : 0;
+        } else if (strcmp(key, "sectionPresetsOpen") == 0) {
+            sSectionPresetsOpen = (atoi(val) != 0) ? 1 : 0;
         } else if (strcmp(key, "docViewerLeft") == 0) {
             sDocViewerLeft = atoi(val);
         } else if (strcmp(key, "docViewerTop") == 0) {

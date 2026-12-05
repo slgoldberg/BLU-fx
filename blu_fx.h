@@ -28,7 +28,7 @@
 #define NAME_BLANK "      "           /* to align multi-line log entries :-) */
 #define NAME_LOWERCASE "blu_fx"
 
-#define VERSION "2.1.0b2"
+#define VERSION "2.1.0b3"
 #define VERSION_BLANK "     "         /* to align multi-line log entries :-) */
 
 // Define qualified name that includes version (e.g., "BLU-fx v1.3.0")
@@ -242,6 +242,10 @@ extern int sMirrorLegacyIni;
 void SyncLegacyIniMirror(void);
 extern int sWindowLeft;
 extern int sWindowTop;
+extern int sSectionToneOpen;
+extern int sSectionRgbOpen;
+extern int sSectionOpticsOpen;
+extern int sSectionPresetsOpen;
 
 // User Guide (DocViewer) persistent preferences (in-simulator boxels, zoom, theme & opacity):
 extern int sDocViewerLeft;

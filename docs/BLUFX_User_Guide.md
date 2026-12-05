@@ -23,10 +23,12 @@ Getting started with BLU-fx takes less than a minute:
 
 ## 2. What's New & Upgrading from Previous Versions
 
+<img src="images/ui_overview_inflight.jpg" align="right" width="285" lightbox="true" alt="BLU-fx v2.1 live in flight -- click to enlarge in Lightbox" caption="Tuning BLU-fx v2.1 live in flight at 5,870 ft over sunset farmland (click to enlarge)."/>
+
 Whether you are upgrading from v2.0, the older 64-bit v1.x release, or returning to BLU-fx from earlier X-Plane versions, modern BLU-fx brings a responsive ImGui interface, richer single-pass grading controls, and non-destructive profile management:
 
 - **Expanded Single-Pass Grading & Effects (v2.1):** Alongside classic Brightness, Contrast, Saturation, RGB Channels, and Vignette, v2.1 adds **Shadows**, **Highlights**, **Gamma**, **Temperature**, **Tint**, **Vibrance**, **Adaptive Sharpening (CAS)**, **Film Grain**, **Filmic Highlight Roll-off**, and a **Night-Room Filter** -- all running in one fast fragment shader.
-- **Streamlined Solo Accordion & Group Bypass:** Adjustments are organized into three collapsible groups (**Tone & Color**, **RGB Channels**, **Optics & Effects**). Collapsed headers show a compact summary of active values, and every group has its own **Bypass Eye** button to momentarily toggle just that group on/off for A/B comparison.
+- **Flexible Collapsible Sections & Group Bypass:** Adjustments are organized into three independently collapsible groups (**Tone & Color**, **RGB Channels**, **Optics & Effects**), plus a collapsible **Presets** section -- view one group at a time or expand all three slider groups together while tucking Presets away. Collapsed headers show a compact summary of active values, your open/closed layout is saved across sessions, and every adjustment group has its own **Bypass Eye** button to momentarily toggle just that group on/off for A/B comparison.
 - **Modern ImGui & ImGee Interface:** Crisp, high-DPI scaling with smooth mouse-wheel stepping, direct numeric typing, per-slider Reset/Undo arrows, delayed hover tooltips, and an integrated illustrated User Guide window with click-to-enlarge Lightbox previews.
 - **Explicit Profile Management:** Modern BLU-fx never silently overwrites your saved files when X-Plane quits. Tweak freely in flight and save named profiles inside `Resources/plugins/blu_fx/profiles/`.
 - **Dedicated UI Preferences** (`Output/preferences/blu_fx.prf`): Color grading stays clean inside your `.ini` profiles, while UI preferences (startup profile, split preview layout, window position, and X-Plane 11 legacy options) are stored separately.
@@ -114,6 +116,8 @@ Adjustments are grouped into three collapsible panels in the left column. All th
 
 ## 5. Presets, Profiles, and Startup Defaults
 
+<img src="images/scenic_airport_autumn.jpg" align="right" width="285" lightbox="true" alt="Golden-hour airport & autumn scenery -- click to enlarge in Lightbox" caption="Golden-hour ramp and autumn treeline graded with BLU-fx v2.1 (click to enlarge)."/>
+
 ### 21 Curated Factory Presets
 The compact 3x7 **Presets** grid at the bottom opens with 3 new v2.1 showcase styles (**Golden Pop**, **XP12 Cockpit Lift**, and **Crisp Daylight**) followed by the 18 classic presets (*Shiny California*, *High Dynamic Range*, *Editor's Choice*, *Slightly Enhanced*, *Cold Winter*, *Vintage Film*, *Monochrome*, and more). Clicking an active preset a second time toggles it off and restores your previous settings.
 
@@ -146,6 +150,8 @@ BLU-fx registers four X-Plane commands you can bind under `Settings > Keyboard` 
 ---
 
 ## 7. Compatibility & Performance Notes
+
+<img src="images/scenic_city_skyline.jpg" align="right" width="285" lightbox="true" alt="Sunset city skyline graded with BLU-fx -- click to enlarge in Lightbox" caption="Warm sunset skyline silhouette rendered in a single zero-overhead shader pass (click to enlarge)."/>
 
 ### Minimal Framerate Impact
 All tone, color, sharpening, grain, and roll-off adjustments run inside a single full-screen fragment shader pass -- taking a fraction of a millisecond on modern GPUs, with unused stages skipped automatically when left at default.
