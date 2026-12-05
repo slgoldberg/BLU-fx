@@ -1,3 +1,18 @@
+BLU-fx v2.1.0b3  (packaged on Sat Dec 5 2026)
+===============================================================================
+
+HIGHLIGHTS FOR THIS RELEASE (v2.1.0b3):
+
+  * Flexible Independent Collapsible Sections & Collapsible Presets:
+    - Tone & Color, RGB Channels, and Optics & Effects can now be expanded or
+      collapsed independently (view 1, 2, or all 3 adjustment sections at once!).
+    - Presets section is now collapsible too -- collapse Presets to reclaim
+      vertical space while keeping all three slider panels visible at once,
+      with the active preset name shown inline on the collapsed header.
+    - Your open/closed section layout is automatically remembered across
+      sessions in Output/preferences/blu_fx.prf.
+
+===============================================================================
 BLU-fx v2.1.0b2  (packaged on Tue Dec 1 2026)
 ===============================================================================
 

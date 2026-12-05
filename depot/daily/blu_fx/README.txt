@@ -1,6 +1,6 @@
 BLU-fx -- Real-Time Color Grading for X-Plane 12 & 11
 Copyright (C) 2026 by Steven L. Goldberg (@slgoldberg)
-v2.1.0b2 (packaged on Wed Dec  2 07:19:38 UTC 2026)
+v2.1.0b3 (packaged on Sat Dec  5 21:31:04 UTC 2026)
 See ReleaseNotes.txt for full change history.
 ===============================================================================
 
