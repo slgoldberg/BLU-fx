@@ -1303,7 +1303,13 @@ void SettingsImgWindow::buildInterface()
 
         if (ImGui::ButtonLink(label.c_str(), ImVec2(hdrW, hdrH))) {
             if (openFlag) {
-                *openFlag = (*openFlag != 0) ? 0 : 1;
+                const bool willOpen = (*openFlag == 0);
+                *openFlag = willOpen ? 1 : 0;
+                // Opening RGB Channels (1) or Optics & Effects (2) automatically tucks Presets away
+                // so the window stays comfortably bounded even with all 3 slider panels open at once:
+                if (willOpen && (panelIdx == 1 || panelIdx == 2)) {
+                    sSectionPresetsOpen = 0;
+                }
                 SavePreferences();
             }
             ImGui::TimedTooltip::ClearActiveTooltip();
@@ -1972,7 +1978,15 @@ void SettingsImgWindow::buildInterface()
         presetsHdr += "##presets_hdr";
 
         if (ImGui::ButtonLink(presetsHdr.c_str(), ImVec2(-FLT_MIN, ImGui::GetFrameHeight()))) {
-            sSectionPresetsOpen = presetsOpen ? 0 : 1;
+            const bool willOpen = !presetsOpen;
+            sSectionPresetsOpen = willOpen ? 1 : 0;
+            if (willOpen) {
+                // Opening Presets tucks RGB Channels & Optics & Effects closed (leaving Tone & Color open)
+                // so the window stays compact while auditioning presets:
+                sSectionRgbOpen = 0;
+                sSectionOpticsOpen = 0;
+                sSectionToneOpen = 1;
+            }
             SavePreferences();
             ImGui::TimedTooltip::ClearActiveTooltip();
         }
@@ -1980,8 +1994,8 @@ void SettingsImgWindow::buildInterface()
         ImGui::PopStyleColor(3);
 
         ImGui::TimedTooltip::TextMD(presetsOpen
-            ? "**Presets (21 Built-In Styles):**\nClick to collapse and reclaim vertical space (great when viewing multiple slider sections at once)."
-            : "**Presets (21 Built-In Styles):**\nClick to expand the 3x7 preset grid.");
+            ? "**Presets (21 Built-In Styles):**\nClick to collapse and reclaim vertical space."
+            : "**Presets (21 Built-In Styles):**\nClick to expand the 3x7 preset grid (automatically collapses RGB Channels & Optics & Effects to keep the window compact).");
     }
 
     if (presetsOpen) {

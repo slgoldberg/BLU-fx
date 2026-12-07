@@ -1540,6 +1540,10 @@ bool LoadPreferences(void)
         }
     }
     fclose(fp);
+    // Keep Settings window height bounded: RGB/Optics and Presets are mutually exclusive:
+    if (sSectionRgbOpen || sSectionOpticsOpen) {
+        sSectionPresetsOpen = 0;
+    }
     return true;
 }
 
