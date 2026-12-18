@@ -1,1 +1,1 @@
-blu-fx_v2.0.0  (packaged on Wed Nov 25 08:33:14 UTC 2026)
+blu-fx_v2.1.0  (packaged on Fri Dec 18 05:24:26 UTC 2026)

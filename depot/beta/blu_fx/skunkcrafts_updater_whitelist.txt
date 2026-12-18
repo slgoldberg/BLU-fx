@@ -1,6 +1,6 @@
-README.txt|2219225182
-ReleaseNotes.txt|3900268765
-Version.txt|628819572
+README.txt|419059205
+ReleaseNotes.txt|2183732727
+Version.txt|3946724777
 docs/BLUFX_User_Guide.md|3153499084
 docs/BLUFX_User_Guide.pdf|306408247
 docs/images/blufx_hero_banner.jpg|3764639754
@@ -10,6 +10,6 @@ docs/images/split_preview_cockpit.jpg|1335277260
 docs/images/split_preview_demo.png|422969168
 docs/images/ui_overview.png|2532451301
 docs/images/ui_overview_inflight.jpg|1619287290
-lin_x64/blu_fx.xpl|3582988755
-mac_x64/blu_fx.xpl|59278856
-win_x64/blu_fx.xpl|2352306881
+lin_x64/blu_fx.xpl|1986466560
+mac_x64/blu_fx.xpl|2424913556
+win_x64/blu_fx.xpl|2031846284
