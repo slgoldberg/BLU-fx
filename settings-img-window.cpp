@@ -984,12 +984,12 @@ void SettingsImgWindow::buildInterface()
         ImGui::PopItemWidth();
         const char* wipeDesc = isHoriz
             ? (sPreviewSplitFlipped
-                ? "**Curtain Wipe (Horizontal -- BLU-fx Top / Raw Bottom):**\nAdjust where the split boundary sits (`5%%` to `95%%`)."
-                : "**Curtain Wipe (Horizontal -- Raw Top / BLU-fx Bottom):**\nAdjust where the split boundary sits (`5%%` to `95%%`).")
+                ? "**Curtain Wipe (Horizontal -- BLU-fx Top / Raw Bottom):**\nAdjust where the split boundary sits (`5%` to `95%`)."
+                : "**Curtain Wipe (Horizontal -- Raw Top / BLU-fx Bottom):**\nAdjust where the split boundary sits (`5%` to `95%`).")
             : (sPreviewSplitFlipped
-                ? "**Curtain Wipe (Vertical -- BLU-fx Left / Raw Right):**\nAdjust where the split boundary sits (`5%%` to `95%%`)."
-                : "**Curtain Wipe (Vertical -- Raw Left / BLU-fx Right):**\nAdjust where the split boundary sits (`5%%` to `95%%`).");
-        ImGui::TimedTooltip::TextMD(wipeDesc);
+                ? "**Curtain Wipe (Vertical -- BLU-fx Left / Raw Right):**\nAdjust where the split boundary sits (`5%` to `95%`)."
+                : "**Curtain Wipe (Vertical -- Raw Left / BLU-fx Right):**\nAdjust where the split boundary sits (`5%` to `95%`).");
+        ImGui::TimedTooltip::TextMD("%s", wipeDesc);
 
         ImGui::SameLine(orientX);
         if (ImGui::ButtonLink(isHoriz ? ICON_FA_ARROWS_ALT_V "##orient" : ICON_FA_ARROWS_ALT_H "##orient", ImVec2(orientBtnWidth, 0.0f))) {
@@ -1119,13 +1119,19 @@ void SettingsImgWindow::buildInterface()
         }
     }
 
-    bool isCleanCuratedPreset = false;
-    std::string currentPresetRef;
-    if (s_ActiveCuratedPresetIdx >= PRESET_POLAROID && s_ActiveCuratedPresetIdx < PRESET_MAX &&
-        isActivePreset(&BLUfxPresets[s_ActiveCuratedPresetIdx])) {
-        isCleanCuratedPreset = true;
-        currentPresetRef = "preset:" + std::string(BLUfxPresetNames[s_ActiveCuratedPresetIdx]);
-    }
+    auto isValidCuratedIdx = [](int idx) -> bool {
+        return idx >= PRESET_POLAROID && idx < PRESET_MAX;
+    };
+    auto computeCleanCuratedPreset = [&]() -> bool {
+        return isValidCuratedIdx(s_ActiveCuratedPresetIdx) &&
+               isActivePreset(&BLUfxPresets[s_ActiveCuratedPresetIdx]);
+    };
+    auto computeCurrentPresetRef = [&]() -> std::string {
+        if (computeCleanCuratedPreset()) {
+            return "preset:" + std::string(BLUfxPresetNames[s_ActiveCuratedPresetIdx]);
+        }
+        return std::string();
+    };
 
 #if BLUFX_SIDE_BY_SIDE_LAYOUT
     // ========================================================================
@@ -1324,7 +1330,7 @@ void SettingsImgWindow::buildInterface()
             }
             fullTip += isOpen ? "\n\n*(Click to collapse this section)*"
                               : "\n\n*(Click to expand this section)*";
-            ImGui::TimedTooltip::TextMD(fullTip.c_str());
+            ImGui::TimedTooltip::TextMD("%s", fullTip.c_str());
         }
 
         // Right-aligned per-section bypass eye toggle:
@@ -1345,7 +1351,7 @@ void SettingsImgWindow::buildInterface()
             ImGui::TimedTooltip::ClearActiveTooltip();
         }
         ImGui::PopStyleColor(2);
-        ImGui::TimedTooltip::TextMD(isBypassed
+        ImGui::TimedTooltip::TextMD("%s", isBypassed
             ? ("**" + std::string(title) + " is BYPASSED.**\nClick to re-enable this group's adjustments in the shader.").c_str()
             : ("**" + std::string(title) + " is ACTIVE.**\nClick to momentarily bypass just this group for A/B comparison.").c_str());
 
@@ -1557,7 +1563,7 @@ void SettingsImgWindow::buildInterface()
         ImGui::TimedTooltip::TextMDProxy(
             ImGui::GetItemID(),
             ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled),
-            restoreTooltip.c_str()
+            "%s", restoreTooltip.c_str()
         );
 
         // Chevron dropdown button with soft amber / gold indicator color:
@@ -1636,7 +1642,7 @@ void SettingsImgWindow::buildInterface()
             ImGui::TimedTooltip::ClearActiveTooltip();
         }
     }
-    ImGui::TimedTooltip::TextMD(s_SelectedPresetFilename.empty()
+    ImGui::TimedTooltip::TextMD("%s", s_SelectedPresetFilename.empty()
         ? "Select a saved user profile from `" PROFILES_PATH_DISPLAY "`."
         : ("Active profile: `" + s_SelectedPresetFilename + "`\nClick dropdown to switch profiles.").c_str());
 
@@ -1655,8 +1661,8 @@ void SettingsImgWindow::buildInterface()
     ImGui::TimedTooltip::TextMDProxy(
         ImGui::GetItemID(),
         ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled),
-        hasActiveProfile ? ("Save adjustments into `" + s_SelectedPresetFilename + "`.").c_str()
-                         : "No user profile is currently selected. Use 'Save As...' to create one."
+        "%s", hasActiveProfile ? ("Save adjustments into `" + s_SelectedPresetFilename + "`.").c_str()
+                               : "No user profile is currently selected. Use 'Save As...' to create one."
     );
 
     // 2. Save As... (saves current adjustments as a new named profile in profiles/):
@@ -1684,10 +1690,15 @@ void SettingsImgWindow::buildInterface()
         startupBadge = "(None)";
     }
 
+    // Recompute live curated-preset status here (after Reset All / Restore / FilePickerCombo / Save
+    // above may have cleared s_ActiveCuratedPresetIdx to -1 mid-frame):
+    const bool isCleanCuratedPreset = computeCleanCuratedPreset();
+    const std::string currentPresetRef = computeCurrentPresetRef();
+
     bool isAlreadyStartup = false;
     std::string startupTooltip;
 
-    if (isCleanCuratedPreset) {
+    if (isCleanCuratedPreset && isValidCuratedIdx(s_ActiveCuratedPresetIdx)) {
         isAlreadyStartup = (sStartupActiveProfile == currentPresetRef);
         if (isAlreadyStartup) {
             startupTooltip = "<badge cyan>" + std::string(BLUfxPresetNames[s_ActiveCuratedPresetIdx]) + "</badge> is already your configured boot default.";
@@ -1706,7 +1717,7 @@ void SettingsImgWindow::buildInterface()
     } else {
         // Dirty / customized look from scratchpad or tweaked preset:
         isAlreadyStartup = false;
-        if (s_ActiveCuratedPresetIdx >= PRESET_POLAROID && s_ActiveCuratedPresetIdx < PRESET_MAX) {
+        if (isValidCuratedIdx(s_ActiveCuratedPresetIdx)) {
             startupTooltip = "Save adjustments derived from <badge cyan>" + std::string(BLUfxPresetNames[s_ActiveCuratedPresetIdx]) + "</badge> as a new profile and set as your permanent boot default.";
         } else {
             startupTooltip = "Save current customized look as a new profile and set as your permanent boot default.";
@@ -1760,7 +1771,7 @@ void SettingsImgWindow::buildInterface()
     ImGui::TimedTooltip::TextMDProxy(
         ImGui::GetItemID(),
         ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled),
-        startupTooltip.c_str()
+        "%s", startupTooltip.c_str()
     );
 
     const float naturalSaveY = ImGui::GetCursorPosY() + VG;
@@ -1789,7 +1800,7 @@ void SettingsImgWindow::buildInterface()
     } else {
         reloadTooltip = "Reload your default neutral startup settings, discarding session tweaks.\n\n*(Tip: Right-click to browse and open any `.ini` file)*";
     }
-    ImGui::TimedTooltip::TextMD(reloadTooltip.c_str());
+    ImGui::TimedTooltip::TextMD("%s", reloadTooltip.c_str());
 
     ImGui::Dummy(ImVec2(0.0f, 0.0f));
     ImGui::EndGroup(); // End Right column
@@ -2279,6 +2290,9 @@ void SettingsImgWindow::buildInterface()
     ImGui::SetNextWindowSizeConstraints(ImVec2(410.0f, 0.0f), ImVec2(520.0f, 600.0f));
 
     if (ImGui::BeginPopupModal("Unsaved Changes##close_confirm", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+        const bool isCleanCuratedPreset = computeCleanCuratedPreset();
+        const std::string currentPresetRef = computeCurrentPresetRef();
+
         if (IM_BOLD_FONT) ImGui::PushFont(IM_BOLD_FONT);
         ImGui::TextUnformatted(ICON_FA_EXCLAMATION_TRIANGLE "  Save Adjustments?");
         if (IM_BOLD_FONT) ImGui::PopFont();
@@ -2288,10 +2302,10 @@ void SettingsImgWindow::buildInterface()
         if (hasActiveProfile) {
             ImGui::TextUnformatted("You have unsaved adjustments to profile:");
             ImGui::TextColored(ImVec4(0.40f, 0.80f, 1.00f, 1.00f), "  %s", s_SelectedPresetFilename.c_str());
-        } else if (isCleanCuratedPreset) {
+        } else if (isCleanCuratedPreset && isValidCuratedIdx(s_ActiveCuratedPresetIdx)) {
             ImGui::TextUnformatted("You are auditioning factory preset:");
             ImGui::TextColored(ImVec4(0.40f, 0.80f, 1.00f, 1.00f), "  %s", BLUfxPresetNames[s_ActiveCuratedPresetIdx]);
-        } else if (s_ActiveCuratedPresetIdx >= PRESET_POLAROID && s_ActiveCuratedPresetIdx < PRESET_MAX) {
+        } else if (isValidCuratedIdx(s_ActiveCuratedPresetIdx)) {
             ImGui::TextUnformatted("You have unsaved adjustments derived from preset:");
             ImGui::TextColored(ImVec4(0.40f, 0.80f, 1.00f, 1.00f), "  %s", BLUfxPresetNames[s_ActiveCuratedPresetIdx]);
         } else {
@@ -2321,10 +2335,10 @@ void SettingsImgWindow::buildInterface()
                 UpdateMenuCheckmarks();
             }
             ImGui::PopStyleColor(2);
-            ImGui::TimedTooltip::TextMD(("Save current adjustments into <badge emerald>" + s_SelectedPresetFilename + "</badge> and close.").c_str());
+            ImGui::TimedTooltip::TextMD("%s", ("Save current adjustments into <badge emerald>" + s_SelectedPresetFilename + "</badge> and close.").c_str());
 
             ImGui::SameLine();
-        } else if (isCleanCuratedPreset) {
+        } else if (isCleanCuratedPreset && isValidCuratedIdx(s_ActiveCuratedPresetIdx)) {
             ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.20f, 0.52f, 0.30f, 0.85f));
             ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.25f, 0.62f, 0.36f, 1.00f));
             std::string startupLabel = ICON_FA_STAR " Set Startup & Close";
@@ -2340,7 +2354,7 @@ void SettingsImgWindow::buildInterface()
                 UpdateMenuCheckmarks();
             }
             ImGui::PopStyleColor(2);
-            ImGui::TimedTooltip::TextMD(("Set <badge cyan>" + std::string(BLUfxPresetNames[s_ActiveCuratedPresetIdx]) + "</badge> as your permanent startup preset and close.").c_str());
+            ImGui::TimedTooltip::TextMD("%s", ("Set <badge cyan>" + std::string(BLUfxPresetNames[s_ActiveCuratedPresetIdx]) + "</badge> as your permanent startup preset and close.").c_str());
 
             ImGui::SameLine();
         }

@@ -1,68 +1,25 @@
-BLU-fx v2.1.0b3  (packaged on Sun Dec 6 2026)
+BLU-fx v2.1.0  (packaged on Thu Dec 17 2026)
 ===============================================================================
 
-HIGHLIGHTS FOR THIS RELEASE (v2.1.0b3):
+HIGHLIGHTS FOR THIS RELEASE (v2.1.0):
 
-  * Flexible Collapsible Sections & Smart Presets Collapse:
-    - Tone & Color, RGB Channels, and Optics & Effects can now be expanded or
-      collapsed independently (view 1, 2, or all 3 adjustment sections at once!).
-    - Presets section is now collapsible too: expanding RGB Channels or Optics &
-      Effects automatically tucks Presets closed to keep window height bounded,
-      and expanding Presets snaps back to Tone & Color + Presets.
-    - Your open/closed section layout is automatically remembered across
-      sessions in Output/preferences/blu_fx.prf.
-
-  * Updated ImgWindow & ImGee UI Chrome (User Guide Window):
-    - Upgraded to latest ImgWindow / ImGee with canonical Row-1 drag/title bar,
-      top-left Zoom steppers with smooth 0.50s debounced window scaling, and
-      clean popped-out [Pop-In] button placement.
-    - Expanded User Guide manual and bundled PDF with additional golden-hour
-      and in-flight screenshots.
-
-===============================================================================
-BLU-fx v2.1.0b2  (packaged on Tue Dec 1 2026)
-===============================================================================
-
-HIGHLIGHTS FOR THIS RELEASE (v2.1.0b2):
-
-  * Crisp ImGui Split-Screen Viewport Badges:
-    - Replaced legacy XPLM bitmap text with sleek, rounded dark-glass ImGui
-      pills ("RAW" and "BLU-fx") straddling the split hairline, tracking wipe
-      position, orientation, and side-flip live (including when Settings is
-      popped out to another monitor).
-    - Automatically hidden when Settings closes, in Full preview, during Hold
-      for Full View, or when the divider eye is toggled off.
-
-  * Smarter Split Orientation Control:
-    - Left-click toggles Vertical <-> Horizontal in one click.
-    - Right-click flips RAW <-> BLU-fx sides directly.
-    - Scroll wheel while hovered steps smoothly through all four layouts.
-
-  * Three New v2.1 Showcase Presets (21 Total, 3x7 Grid):
-    - Golden Pop: Rich golden-hour color grade with lifted cockpit shadows,
-      tamed clouds, vibrance, and crisp sharpening.
-    - XP12 Cockpit Lift: Brightens dark X-Plane 12 instrument panels and
-      sharpens gauges while preserving bright skies.
-    - Crisp Daylight: Natural high-clarity daylight with subtle warmth,
-      vibrant terrain, filmic cloud roll-off, and crisp edges.
-
-  * Refreshed v2.1 User Guide & Illustrated PDF:
-    - Updated in-sim User Guide and bundled PDF with fresh v2.1 screenshots
-      (including exterior and cockpit split-screen comparisons) and full
-      documentation for all new adjustments, effects, and commands.
-
-===============================================================================
-BLU-fx v2.1.0b1  (packaged on Fri Nov 27 2026)
-===============================================================================
-
-HIGHLIGHTS FOR THIS RELEASE (v2.1.0b1):
+  * Crash Fix (from v2.0.0):
+    - Fixed a crash/freeze that occurred when saving a custom .ini profile,
+      auditioning a built-in preset, and then switching back to the saved .ini
+      from the User Profiles dropdown (or clicking Reset All / Restore while a
+      preset was active).
+    - Fixed tooltip format-string handling so filenames or summary labels
+      containing '%' characters never cause crashes or garbled text.
+    - Hardened FPS-limiter division and .ini whitespace trimming against
+      hand-edited edge-case config files.
 
   * Expanded Single-Pass Post-Processing Adjustments & Effects:
     - Shadows & Highlights: Lift dark X-Plane 12 cockpits without blowing out
       the sky, and recover bright cloud/glare detail without muddying shadows.
-    - Gamma: Smooth midtone luminance curve keeping pure blacks deep and whites crisp.
-    - Temperature & Tint: Single-slider warm/cool white balance and green/magenta
-      tint control with luminance preservation.
+    - Gamma: Smooth midtone luminance curve keeping pure blacks deep and whites
+      crisp.
+    - Temperature & Tint: Single-slider warm/cool white balance and
+      green/magenta tint control with luminance preservation.
     - Vibrance: Smart saturation that wakes up muted terrain and foliage while
       protecting already-vivid skies and cockpit annunciators.
     - Adaptive Sharpening (CAS-style): 5-tap contrast-adaptive sharpening for
@@ -75,16 +32,33 @@ HIGHLIGHTS FOR THIS RELEASE (v2.1.0b1):
       daytime sliders.
     - 100% backward-compatible with v1.x and v2.0.0 .ini profiles and presets.
 
-  * Streamlined Settings UI & Split-Screen Upgrades:
-    - Solo Accordion left column (Tone & Color, RGB Channels, Optics & Effects)
+  * Streamlined Collapsible Settings UI & Three New Showcase Presets:
+    - Tone & Color, RGB Channels, and Optics & Effects can be expanded or
+      collapsed independently (view 1, 2, or all 3 adjustment sections at once),
       with live non-default summaries on collapsed headers and per-section
-      Bypass Eye toggles for instant A/B auditing of each group.
-    - Compact 3-column x 6-row Presets grid reclaiming vertical screen space,
-      plus instant exact-height reopen with zero shrink flash.
-    - Expanded Split-Screen Preview: cycle vertical/horizontal orientation and
-      flip Raw vs. BLU-fx sides, with on-screen RAW / BLU-fx badges straddling
-      the divider hairline (toggleable via the divider eye button).
-    - New controls carry a "New in v2.1" badge inside their hover tooltips.
+      Bypass Eye toggles for instant A/B auditing.
+    - Collapsible 3x7 Presets grid (21 built-in styles) with smart layout
+      management: expanding RGB Channels or Optics & Effects automatically tucks
+      Presets closed to keep window height bounded, and expanding Presets snaps
+      back to Tone & Color + Presets (remembered in Output/preferences/blu_fx.prf).
+    - Three new v2.1 showcase presets at the top of the grid: Golden Pop,
+      XP12 Cockpit Lift, and Crisp Daylight.
+
+  * Upgraded Split-Screen Preview & Viewport Badges:
+    - Crisp, rounded dark-glass ImGui pills ("RAW" and "BLU-fx") straddle the
+      split hairline and track wipe position, orientation, and side-flip live
+      (including when Settings is popped out to another monitor).
+    - Smart split orientation button: left-click toggles Vertical <-> Horizontal,
+      right-click flips RAW <-> BLU-fx sides, and scroll wheel steps smoothly
+      through all four layouts.
+
+  * Refreshed User Guide & Updated UI Chrome:
+    - Updated in-sim User Guide window and bundled PDF (docs/BLUFX_User_Guide.pdf)
+      with fresh v2.1 screenshots and full documentation for all new filters,
+      presets, and commands.
+    - Updated ImgWindow / ImGee User Guide window chrome with canonical Row-1
+      drag/title bar, top-left Zoom steppers with 0.50s debounced scaling, and
+      clean popped-out [Pop-In] button placement.
 
 ===============================================================================
 BLU-fx v2.0.0  (packaged on Wed Nov 25 2026)

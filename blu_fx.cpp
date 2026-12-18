@@ -1050,6 +1050,7 @@ static float UpdateFakeWindowCallback(float inElapsedSinceLastCall, float inElap
 // lets the thread sleep to achieve the set maximum frame rate
 inline static void LimitFps(float dt)
 {
+    if (maxFps <= 0.0f) return;
     float t = 1.0f / maxFps - dt;
 
     if (t > 0.0f)
@@ -1445,19 +1446,17 @@ bool LoadPreferences(void)
         char* val = eq + 1;
 
         // Trim key trailing whitespace:
-        char* endKey = key + strlen(key) - 1;
-        while (endKey >= key && (*endKey == ' ' || *endKey == '\t' || *endKey == '\r' || *endKey == '\n')) {
-            *endKey = '\0';
-            endKey--;
+        size_t keyLen = strlen(key);
+        while (keyLen > 0 && (key[keyLen - 1] == ' ' || key[keyLen - 1] == '\t' || key[keyLen - 1] == '\r' || key[keyLen - 1] == '\n')) {
+            key[--keyLen] = '\0';
         }
 
         // Trim val leading whitespace:
         while (*val == ' ' || *val == '\t') val++;
         // Trim val trailing whitespace:
-        char* endVal = val + strlen(val) - 1;
-        while (endVal >= val && (*endVal == ' ' || *endVal == '\t' || *endVal == '\r' || *endVal == '\n')) {
-            *endVal = '\0';
-            endVal--;
+        size_t valLen = strlen(val);
+        while (valLen > 0 && (val[valLen - 1] == ' ' || val[valLen - 1] == '\t' || val[valLen - 1] == '\r' || val[valLen - 1] == '\n')) {
+            val[--valLen] = '\0';
         }
 
         if (strcmp(key, "startupProfile") == 0) {
@@ -1700,19 +1699,17 @@ bool LoadSettingsFromFile(const std::string& path)
         char* val = eq + 1;
 
         // Trim key trailing whitespace:
-        char* endKey = key + strlen(key) - 1;
-        while (endKey >= key && (*endKey == ' ' || *endKey == '\t' || *endKey == '\r' || *endKey == '\n')) {
-            *endKey = '\0';
-            endKey--;
+        size_t keyLen = strlen(key);
+        while (keyLen > 0 && (key[keyLen - 1] == ' ' || key[keyLen - 1] == '\t' || key[keyLen - 1] == '\r' || key[keyLen - 1] == '\n')) {
+            key[--keyLen] = '\0';
         }
 
         // Trim val leading whitespace:
         while (*val == ' ' || *val == '\t') val++;
         // Trim val trailing whitespace:
-        char* endVal = val + strlen(val) - 1;
-        while (endVal >= val && (*endVal == ' ' || *endVal == '\t' || *endVal == '\r' || *endVal == '\n')) {
-            *endVal = '\0';
-            endVal--;
+        size_t valLen = strlen(val);
+        while (valLen > 0 && (val[valLen - 1] == ' ' || val[valLen - 1] == '\t' || val[valLen - 1] == '\r' || val[valLen - 1] == '\n')) {
+            val[--valLen] = '\0';
         }
 
         if (strcmp(key, "brightness") == 0) brightness = (float)atof(val);
